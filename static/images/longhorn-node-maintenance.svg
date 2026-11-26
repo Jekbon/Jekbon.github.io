@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" role="img" aria-label="节点维护五步流程：Cordon 禁止调度并让 Longhorn 禁用该节点调度，等待副本迁移完成，Drain 驱逐 Pod，执行维护，Uncordon 恢复调度并自动重新平衡">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#8a8a8a"/>
+    </marker>
+    <style>
+      text { font-family: Inter, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; fill: #e6e6e6; }
+      .t  { font-size: 15px; font-weight: 600; }
+      .ts { font-size: 12.5px; fill: #a4a4a4; }
+      .cmd{ font-size: 12.5px; fill: #9bd0ff; font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+      .box { fill: #1c1d20; stroke: #e25822; stroke-width: 1.4; rx: 8; }
+      .ln  { stroke: #8a8a8a; stroke-width: 1.5; fill: none; }
+    </style>
+  </defs>
+  <rect x="0" y="0" width="960" height="470" rx="12" fill="#16171a"/>
+
+  <rect class="box" x="300" y="20" width="360" height="66"/>
+  <text class="t" x="480" y="46" text-anchor="middle">1 · Cordon 禁止调度</text>
+  <text class="cmd" x="480" y="68" text-anchor="middle">kubectl cordon &lt;node&gt;</text>
+  <text class="ts" x="700" y="50">Longhorn 自动禁用</text>
+  <text class="ts" x="700" y="68">该节点的磁盘调度</text>
+
+  <path class="ln" d="M480,86 L480,110" marker-end="url(#ar)"/>
+  <rect class="box" x="300" y="110" width="360" height="66"/>
+  <text class="t" x="480" y="136" text-anchor="middle">2 · 等待副本迁移完成</text>
+  <text class="cmd" x="480" y="158" text-anchor="middle">kubectl get replicas.longhorn.io -n longhorn-system</text>
+  <text class="ts" x="700" y="140">确认该节点副本数</text>
+  <text class="ts" x="700" y="158">归零或已重建 elsewhere</text>
+
+  <path class="ln" d="M480,176 L480,200" marker-end="url(#ar)"/>
+  <rect class="box" x="300" y="200" width="360" height="66"/>
+  <text class="t" x="480" y="226" text-anchor="middle">3 · Drain 驱逐 Pod</text>
+  <text class="cmd" x="480" y="248" text-anchor="middle">kubectl drain &lt;node&gt; --ignore-daemonsets --delete-emptydir-data</text>
+
+  <path class="ln" d="M480,266 L480,290" marker-end="url(#ar)"/>
+  <rect class="box" x="300" y="290" width="360" height="66"/>
+  <text class="t" x="480" y="316" text-anchor="middle">4 · 执行维护</text>
+  <text class="ts" x="480" y="338" text-anchor="middle">重启 / 升级 / 硬件维修</text>
+
+  <path class="ln" d="M480,356 L480,380" marker-end="url(#ar)"/>
+  <rect class="box" x="300" y="380" width="360" height="66"/>
+  <text class="t" x="480" y="406" text-anchor="middle">5 · Uncordon 恢复调度</text>
+  <text class="cmd" x="480" y="428" text-anchor="middle">kubectl uncordon &lt;node&gt;</text>
+  <text class="ts" x="700" y="410">副本自动重新平衡</text>
+  <text class="ts" x="700" y="428">回该节点</text>
+</svg>
