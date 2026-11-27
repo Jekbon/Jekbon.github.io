@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ansible 自测卷 · 52 题</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  /* 配色与 static/ansible-five-acts.html 保持同一套：冷调纸面 + 蓝墨，
+     成绩单面板沿用 Ansible PLAY RECAP 的 ok/failed/skipped 语义色。 */
+  --bg:#eaeef3;
+  --surface:#ffffff;
+  --surface-2:#f5f7fa;
+  --ink:#131c26;
+  --ink-soft:#4c5d6e;
+  --ink-faint:#7d8d9c;
+  --line:#d3dbe4;
+  --line-strong:#b9c4d0;
+  --stage:#0c141d;
+  --stage-2:#141f2b;
+  --stage-line:#2a3a4a;
+  --stage-ink:#dfe8f1;
+  --stage-soft:#8fa3b6;
+  --accent:#c93a22;
+  --accent-soft:#f6dcd5;
+  --ok:#1c8a52;
+  --ok-soft:#d8efe2;
+  --failed:#c0392b;
+  --failed-soft:#f7dcd8;
+  --warn:#a97b12;
+  --warn-soft:#f8ecd2;
+  --skip:#3f7f96;
+  --font-display:'Bricolage Grotesque','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --font-body:'IBM Plex Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1119;--surface:#121b25;--surface-2:#17222e;
+    --ink:#e7eef5;--ink-soft:#a5b6c5;--ink-faint:#7b8c9c;
+    --line:#263441;--line-strong:#35485a;
+    --stage:#060b11;--stage-2:#0e1721;--stage-line:#243444;--stage-ink:#e2ebf4;--stage-soft:#8ba0b4;
+    --accent:#ff7a5c;--accent-soft:#3a2019;
+    --ok:#3ddc84;--ok-soft:#12301f;--failed:#ff6b5a;--failed-soft:#3a1c18;
+    --warn:#f0c33c;--warn-soft:#33290c;--skip:#5ab8d6;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1119;--surface:#121b25;--surface-2:#17222e;
+  --ink:#e7eef5;--ink-soft:#a5b6c5;--ink-faint:#7b8c9c;
+  --line:#263441;--line-strong:#35485a;
+  --stage:#060b11;--stage-2:#0e1721;--stage-line:#243444;--stage-ink:#e2ebf4;--stage-soft:#8ba0b4;
+  --accent:#ff7a5c;--accent-soft:#3a2019;
+  --ok:#3ddc84;--ok-soft:#12301f;--failed:#ff6b5a;--failed-soft:#3a1c18;
+  --warn:#f0c33c;--warn-soft:#33290c;--skip:#5ab8d6;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:var(--font-body);font-size:15px;line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:clamp(18px,4vw,40px);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:900px;margin:0 auto}
+
+/* ---------- 页头 ---------- */
+.eyebrow{
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);margin:0 0 .5rem;
+}
+h1{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(1.7rem,1.2rem+2.4vw,2.6rem);line-height:1.15;
+  letter-spacing:-.02em;margin:0 0 .5rem;
+}
+.sub{color:var(--ink-soft);margin:0 0 1.2rem;max-width:62ch}
+.sub code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+.backlink{
+  display:inline-block;font-family:var(--font-mono);font-size:.78rem;
+  color:var(--ink-soft);text-decoration:none;border:1px solid var(--line);
+  border-radius:999px;padding:.25rem .7rem;margin-bottom:1rem;background:var(--surface);
+}
+.backlink:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- HUD ---------- */
+.hud{
+  display:grid;grid-template-columns:1fr auto;gap:.7rem 1rem;align-items:center;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:.85rem 1rem;margin-bottom:.9rem;
+}
+.bar{height:8px;background:var(--surface-2);border:1px solid var(--line);border-radius:999px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.bar .b-ok{background:var(--ok)}
+.bar .b-fail{background:var(--failed)}
+.hud .nums{font-family:var(--font-mono);font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
+.hud .nums b{color:var(--ink);font-weight:600}
+
+/* ---------- 筛选条 ---------- */
+.filters{
+  position:sticky;top:0;z-index:5;
+  display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;
+  padding:.55rem 0;margin-bottom:.7rem;
+  background:linear-gradient(var(--bg) 72%,transparent);
+}
+.fbtn{
+  font-family:var(--font-mono);font-size:.76rem;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink-soft);
+  border-radius:999px;padding:.28rem .72rem;transition:.15s;
+}
+.fbtn:hover{border-color:var(--line-strong);color:var(--ink)}
+.fbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.fbtn.danger[aria-pressed="true"]{background:var(--failed);border-color:var(--failed);color:#fff}
+.filters .spacer{flex:1}
+.reset{
+  font-family:var(--font-mono);font-size:.74rem;cursor:pointer;
+  border:1px dashed var(--line-strong);background:transparent;color:var(--ink-faint);
+  border-radius:999px;padding:.26rem .7rem;
+}
+.reset:hover{color:var(--accent);border-color:var(--accent)}
+
+/* ---------- 题目卡 ---------- */
+.qcard{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:1rem 1.1rem;margin-bottom:.85rem;
+  border-left:3px solid var(--line-strong);
+}
+.qcard.s-ok{border-left-color:var(--ok)}
+.qcard.s-fail{border-left-color:var(--failed)}
+.qhead{display:flex;flex-wrap:wrap;gap:.35rem;align-items:baseline;margin-bottom:.5rem}
+.qid{font-family:var(--font-mono);font-weight:600;font-size:.85rem;color:var(--ink)}
+.chip{
+  font-family:var(--font-mono);font-size:.68rem;color:var(--ink-faint);
+  border:1px solid var(--line);border-radius:999px;padding:0 .45rem;white-space:nowrap;
+}
+.chip.multi{color:var(--warn);border-color:var(--warn)}
+.qtext{margin:0 0 .7rem;font-weight:500}
+.qtext pre{
+  font-family:var(--font-mono);font-size:.8rem;background:var(--stage);color:var(--stage-ink);
+  border:1px solid var(--stage-line);border-radius:8px;padding:.6rem .75rem;
+  overflow-x:auto;margin:.55rem 0;line-height:1.55;
+}
+.qtext code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:4px;padding:.05em .35em}
+.opts{display:grid;gap:.4rem;margin:0;padding:0;list-style:none}
+.opt{
+  display:grid;grid-template-columns:auto 1fr;gap:.6rem;align-items:start;
+  width:100%;text-align:left;cursor:pointer;
+  border:1px solid var(--line);background:var(--surface-2);border-radius:9px;
+  padding:.5rem .7rem;font-family:inherit;font-size:.9rem;color:var(--ink);
+  transition:border-color .15s,background .15s;line-height:1.55;
+}
+.opt:hover:not(:disabled){border-color:var(--line-strong);background:var(--surface)}
+.opt:disabled{cursor:default}
+.opt .key{
+  font-family:var(--font-mono);font-size:.76rem;font-weight:600;
+  color:var(--ink-faint);border:1px solid var(--line);border-radius:5px;
+  min-width:1.45rem;height:1.45rem;display:grid;place-items:center;background:var(--surface);
+}
+.opt.picked{border-color:var(--accent);background:var(--accent-soft)}
+.opt.right{border-color:var(--ok);background:var(--ok-soft)}
+.opt.right .key{color:var(--ok);border-color:var(--ok)}
+.opt.wrong{border-color:var(--failed);background:var(--failed-soft)}
+.opt.wrong .key{color:var(--failed);border-color:var(--failed)}
+.opt .body code{font-family:var(--font-mono);font-size:.88em}
+.qfoot{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin-top:.7rem}
+.submit{
+  font-family:var(--font-mono);font-size:.76rem;cursor:pointer;
+  border:1px solid var(--accent);background:var(--accent);color:#fff;
+  border-radius:7px;padding:.32rem .8rem;
+}
+.submit:disabled{opacity:.45;cursor:not-allowed}
+.peek{
+  font-family:var(--font-mono);font-size:.74rem;cursor:pointer;
+  border:1px dashed var(--line-strong);background:transparent;color:var(--ink-faint);
+  border-radius:7px;padding:.3rem .7rem;
+}
+.peek:hover{color:var(--accent);border-color:var(--accent)}
+.verdict{font-family:var(--font-mono);font-size:.78rem;font-weight:600}
+.verdict.ok{color:var(--ok)}
+.verdict.fail{color:var(--failed)}
+.verdict.part{color:var(--warn)}
+
+/* ---------- 解析 ---------- */
+.exp{
+  margin-top:.75rem;border-top:1px dashed var(--line);padding-top:.7rem;
+  font-size:.9rem;color:var(--ink-soft);
+}
+.exp p{margin:.35rem 0}
+.exp strong{color:var(--ink)}
+.exp code{font-family:var(--font-mono);font-size:.86em;background:var(--surface-2);
+  border:1px solid var(--line);border-radius:4px;padding:.05em .35em;color:var(--ink)}
+.exp pre{
+  font-family:var(--font-mono);font-size:.79rem;background:var(--stage);color:var(--stage-ink);
+  border:1px solid var(--stage-line);border-radius:8px;padding:.6rem .75rem;
+  overflow-x:auto;margin:.5rem 0;line-height:1.55;
+}
+.exp .ref{
+  font-family:var(--font-mono);font-size:.72rem;color:var(--ink-faint);
+  margin-top:.6rem;border-top:1px dashed var(--line);padding-top:.4rem;
+}
+.exp .ref a{color:var(--ink-faint)}
+
+/* ---------- 成绩单（PLAY RECAP 风） ---------- */
+.recap{
+  background:var(--stage);border:1px solid var(--stage-line);border-radius:12px;
+  padding:1.1rem 1.15rem;margin:1.6rem 0 1rem;color:var(--stage-ink);
+  font-family:var(--font-mono);font-size:.82rem;line-height:1.9;
+  overflow-x:auto;
+}
+.recap h2{
+  font-family:var(--font-mono);font-size:.82rem;font-weight:600;letter-spacing:.08em;
+  color:var(--stage-soft);margin:0 0 .6rem;text-transform:uppercase;
+}
+.recap .stars{color:var(--stage-soft)}
+.recap .line{white-space:pre}
+.recap .k{color:var(--stage-soft)}
+.recap .v-ok{color:#3ddc84}
+.recap .v-fail{color:#ff6b5a}
+.recap .v-warn{color:#f0c33c}
+.recap .v-skip{color:#5ab8d6}
+.recap .grade{
+  margin-top:.7rem;padding-top:.7rem;border-top:1px dashed var(--stage-line);
+  font-family:var(--font-body);font-size:.9rem;color:var(--stage-soft);white-space:normal;
+}
+.recap .grade b{color:var(--stage-ink);font-family:var(--font-mono)}
+footer{color:var(--ink-faint);font-size:.82rem;margin-top:1.4rem;text-align:center}
+footer a{color:var(--ink-soft)}
+@media (max-width:640px){
+  .hud{grid-template-columns:1fr}
+  .qcard{padding:.85rem .8rem}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <a class="backlink" href="/posts/ansible-11-exam-question-bank/">← 返回题库全文（含 D/E/F/G 卷）</a>
+  <p class="eyebrow">Ansible 知识体系 · 分册 11 配套</p>
+  <h1>自测卷：52 道客观题</h1>
+  <p class="sub">
+    A 卷单选 25 题（每题 2 分）· B 卷多选 12 题（每题 3 分，漏选 1 分）· C 卷判断 15 题（每题 2 分），满分 <b>116</b>。
+    单选和判断点一下就判分；多选选完点「提交本题」。<br>
+    规则：<b>闭卷</b>。做完看底部 <code>PLAY RECAP</code> 成绩单，错题按解析末尾的分册索引回去补。
+    进度自动存在本机浏览器，刷新不丢。
+  </p>
+
+  <div class="hud">
+    <div class="bar" aria-hidden="true">
+      <i class="b-ok" id="barOk" style="width:0%"></i>
+      <i class="b-fail" id="barFail" style="width:0%"></i>
+    </div>
+    <div class="nums">
+      已答 <b id="nDone">0</b>/52 ·
+      <span style="color:var(--ok)">对 <b id="nOk">0</b></span> ·
+      <span style="color:var(--failed)">错 <b id="nFail">0</b></span> ·
+      得分 <b id="nScore">0</b>/116
+    </div>
+  </div>
+
+  <nav class="filters">
+    <button class="fbtn" data-f="all" aria-pressed="true">全部 52</button>
+    <button class="fbtn" data-f="A" aria-pressed="false">A 单选 25</button>
+    <button class="fbtn" data-f="B" aria-pressed="false">B 多选 12</button>
+    <button class="fbtn" data-f="C" aria-pressed="false">C 判断 15</button>
+    <button class="fbtn danger" data-f="wrong" aria-pressed="false">只看错题</button>
+    <span class="spacer"></span>
+    <button class="reset" id="btnReset">重置全部</button>
+  </nav>
+
+  <main id="quiz"></main>
+
+  <section class="recap" id="recap"></section>
+
+  <footer>
+    题目全部出自 <a href="/posts/ansible-11-exam-question-bank/">《Ansible（11）：自测题库》</a>，
+    考点来自本系列 <a href="/posts/ansible-00-version-baseline/">00–10 十一个分册</a>。版本基线 2026-11（ansible-core 2.22）。
+  </footer>
+</div>
+
+<script>
+/* ══════════════════════════════════════════════════════════
+   题库数据：vol=A/B/C，diff=1~3 星，ans=正确选项下标数组
+   exp=解析（HTML），ref=对应分册出处
+   ══════════════════════════════════════════════════════════ */
+const BANK = [
+/* ───── A 卷 · 单选 ───── */
+{id:"A1",vol:"A",diff:1,topic:"版本",
+ q:"在干净的 Linux 上执行 <code>pip install ansible</code>，装到的是什么？",
+ opts:["只有引擎 ansible-core，模块需要另外装",
+       "ansible-core 引擎 + 一批经过审核的社区 collections",
+       "ansible-core + AAP/AWX 控制台",
+       "2.9 时代的单体大包，所有模块内建在一个 Python 包里"],
+ ans:[1],
+ exp:"<p>2.10 起 Ansible 拆成「引擎 + collections」。<code>pip install ansible</code> 装的是<strong>社区包</strong>（2026-11 为 <strong>14.x</strong>，内含 <strong>core 2.21</strong>）= ansible-core + 一批固定版本的 collections。只要引擎就装 <code>ansible-core</code>。</p><p>D 描述的是 2.9 及以前的形态；AAP 是独立商业产品，AWX 是其上游，都不随 pip 安装。</p>",
+ ref:"01 §2.1 / 09 §1"},
+
+{id:"A2",vol:"A",diff:1,topic:"版本",
+ q:"关于 ansible-core 的维护策略，正确的是？",
+ opts:["只维护最新的一个版本",
+       "维护最新版 + 往前 2 个版本，没有 LTS 版本线",
+       "2.16 是 LTS，维护到 2029 年",
+       "每个偶数版本是 LTS"],
+ ans:[1],
+ exp:"<p>Ansible <strong>没有 LTS</strong>。基线 2026-11：2.22 / 2.21 / 2.20 同时在维护，<strong>2.19 已于 2026-11 EOL</strong>，2.18 于 2026-05 EOL。每 4 周一个 minor/patch。</p><p>所以「抛开版本谈命令都是耍流氓」——18 个月前的笔记可能整体失效。</p>",
+ ref:"00 §0"},
+
+{id:"A3",vol:"A",diff:2,topic:"版本",
+ q:"被控端还有一批 CentOS 7（Python 2.7）老机器，最高能用到哪个版本线？",
+ opts:["ansible-core 2.22","ansible-core 2.20",
+       "ansible-core 2.16（Ansible 社区包 9）",
+       "任何版本都行，Ansible 自带 Python"],
+ ans:[2],
+ exp:"<p><strong>core 2.16 / Ansible 9 是最后一个支持被控端 Python 2.7 的版本线</strong>。往后：2.19 要 3.8+，<strong>2.20 起被控端不再支持 3.8</strong>（3.9+），2.22 被控端要 3.9–3.15。</p><p>D 是常见误解：Ansible <strong>不打包解释器</strong>，模块推过去用<strong>被控端自己的 Python</strong> 执行。CentOS 7 只能留在 2.16，或装 Python 3 后用 <code>ansible_python_interpreter</code> 指过去。</p>",
+ ref:"00 §0 / 09 §1"},
+
+{id:"A4",vol:"A",diff:2,topic:"版本",
+ q:"一台 RHEL 8 跳板机（自带 Python 3.6，另装了 3.9）执行 <code>pip install ansible-core</code> 装最新版失败，最可能的原因是？",
+ opts:["core 2.20 起控制节点要求 Python 3.12+",
+       "控制节点必须是 RHEL 9",
+       "pip 源里没有该包",
+       "必须用 root 安装"],
+ ans:[0],
+ exp:"<p><strong>core 2.20 把控制节点 Python 门槛提到 3.12+</strong>，2.22 更要 3.13–3.15。RHEL8 的 3.6/3.9 装不上。</p><p>解法：<code>dnf module install python3.12</code> 后用 <code>python3.12 -m pip install ansible-core</code>；或 venv/pipx 隔离；或退回 2.18/2.19（2.19 已 EOL）。装机前先 <code>python3 -V</code>。</p><p>注意<strong>控制节点</strong>和<strong>被控节点</strong>是两套不同的 Python 矩阵。</p>",
+ ref:"00 §0"},
+
+{id:"A5",vol:"A",diff:1,topic:"配置",
+ q:"<code>ansible.cfg</code> 的查找顺序是？",
+ opts:["./ansible.cfg → ~/.ansible.cfg → /etc/ansible/ansible.cfg → $ANSIBLE_CONFIG",
+       "$ANSIBLE_CONFIG → ./ansible.cfg → ~/.ansible.cfg → /etc/ansible/ansible.cfg，先找到先用、不合并",
+       "四个位置全部读取并合并，后读的覆盖先读的",
+       "/etc/ansible/ansible.cfg 永远优先"],
+ ans:[1],
+ exp:"<p>顺序是 <code>$ANSIBLE_CONFIG</code> → <code>./ansible.cfg</code>（<strong>当前工作目录</strong>）→ <code>~/.ansible.cfg</code> → <code>/etc/ansible/ansible.cfg</code>，<strong>先找到先用，完全不合并</strong>。</p><p>坑：第 2 级找的是<strong>敲命令时的 cwd</strong>，不是 playbook 所在目录。从别处调用会静默用到 <code>~/.ansible.cfg</code>。</p><p>排查只用一条：<code>ansible-config dump --only-changed</code>（每项都标来源）。</p>",
+ ref:"01 §3.1"},
+
+{id:"A6",vol:"A",diff:3,topic:"优先级",
+ q:"play 里写了 <code>vars: {nginx_port: 80}</code>，被调用的 role 里 <code>roles/nginx/vars/main.yml</code> 写了 <code>nginx_port: 8080</code>。最终值是？",
+ opts:["80，play vars 优先级更高",
+       "8080，role vars（第 15 级）高于 play vars（第 12 级）",
+       "报错，两处定义冲突",
+       "取决于 role 在 roles: 列表里的位置"],
+ ans:[1],
+ exp:"<p>22 级优先级里 <strong>role vars 是第 15 级，play vars 是第 12 级</strong>，role vars 赢。这是最反直觉的一条。</p><p>想覆盖只有两条路：<code>roles: [{role: nginx, vars: {nginx_port: 8081}}]</code>（第 20 级 role 参数）或 <code>-e nginx_port=8081</code>（第 22 级）。改 play vars <strong>没用</strong>。</p><p>所以 role 的正确写法：可调参数放 <code>defaults/main.yml</code>（第 2 级，谁都能覆盖），内部固定值放 <code>vars/main.yml</code>。</p>",
+ ref:"05 §2 / §2.1"},
+
+{id:"A7",vol:"A",diff:2,topic:"优先级",
+ q:"变量优先级 22 级中，「永远赢、无法被任何东西覆盖」的是？",
+ opts:["set_fact / register","role 参数","extra vars（-e / --extra-vars）","include_vars"],
+ ans:[2],
+ exp:"<p>第 22 级 extra vars 永远赢。<strong>副作用</strong>：一旦用 <code>-e</code> 传了某变量，playbook 里针对它的 <code>| default(...)</code> 全部失效，role defaults 也压不住。</p><p>从高到低：extra vars(22) &gt; include/role 参数(21/20) &gt; register/set_fact(19) &gt; include_vars(18) &gt; task vars(17) &gt; block vars(16) &gt; role vars(15) &gt; vars_files(14) &gt; vars_prompt(13) &gt; play vars(12) &gt; facts(11) &gt; host_vars &gt; group_vars &gt; role defaults(2)。</p>",
+ ref:"05 §2"},
+
+{id:"A8",vol:"A",diff:3,topic:"优先级",
+ q:"<code>inventory/prod/group_vars/web.yml</code> 和 <code>playbooks/group_vars/web.yml</code> 都定义了 <code>http_port</code>。playbook 在 <code>playbooks/site.yml</code>，用 <code>-i inventory/prod/hosts.yml</code> 运行，生效的是？",
+ opts:["inventory 目录下的，因为清单是数据来源",
+       "playbook 目录下的（第 7 级 &gt; 第 6 级）",
+       "两个合并",
+       "随机，取决于加载顺序"],
+ ans:[1],
+ exp:"<p><strong>playbook 目录下的 <code>group_vars/&lt;组&gt;</code>（#7）高于 inventory 目录下的（#6）</strong>；<code>group_vars/all</code> 同理（#5 &gt; #4）；host_vars 也是 playbook 目录赢（#10 &gt; #9）。</p><p>排查：<code>ansible-inventory --host node1 --yaml</code> 看最终值，<code>grep -rn http_port .</code> 看定义了几处。官方明确警告：<strong>一个变量只在一处定义</strong>（同层多处定义时加载顺序不稳定）。</p>",
+ ref:"05 §2.1 / 02 §4.2"},
+
+{id:"A9",vol:"A",diff:2,topic:"变量",
+ q:"<code>myvar: \"\"</code>（空字符串）时，<code>{{ myvar | default('fallback') }}</code> 的结果是？",
+ opts:["fallback","空字符串","None","报错"],
+ ans:[1],
+ exp:"<p><code>default()</code> <strong>只处理 undefined，不处理空串/空列表/0</strong>。要连假值一起兜底必须加第二个参数：</p><pre>{{ myvar | default('fallback', true) }}    # 空串也走 fallback</pre><p>这是「明明写了 default 还是空」的头号原因。</p>",
+ ref:"09 §4.2 第 22 条"},
+
+{id:"A10",vol:"A",diff:2,topic:"facts",
+ q:"配了 <code>fact_caching = jsonfile</code>，但每次运行都重新收集 facts、缓存完全不生效。最可能的原因是？",
+ opts:["fact_caching_timeout 太小",
+       "gathering = implicit（默认），fact 缓存只在 gathering = smart 下生效",
+       "缓存目录权限不对",
+       "必须装 redis"],
+ ans:[1],
+ exp:"<p><code>gathering</code> 默认是 <code>implicit</code>（每个 play 都收集、<strong>不查缓存</strong>）。要用缓存必须显式：</p><pre>[defaults]\ngathering = smart\nfact_caching = jsonfile\nfact_caching_connection = /tmp/ansible_fact_cache\nfact_caching_timeout = 3600</pre><p><code>smart</code> = 第一个 play 收集并写缓存，timeout 内后续直接用缓存。配套：<code>meta: clear_facts</code>、<code>gather_subset: ['!all','min']</code>。</p>",
+ ref:"09 §4.2 第 17 条 / 08 §6.2"},
+
+{id:"A11",vol:"A",diff:3,topic:"facts",
+ q:"关于 <code>inject_facts_as_vars</code>，下列说法正确的是？",
+ opts:["它控制是否收集 facts",
+       "它默认为 False，所以必须用 ansible_facts['x']",
+       "当前默认 True（ansible_os_family 可用），但 2.24 起默认改 False，所以现在就该统一写 ansible_facts['os_family']",
+       "它已经被移除"],
+ ans:[2],
+ exp:"<p>现在两种写法都能跑：<code>ansible_os_family</code>（注入的顶层变量）和 <code>ansible_facts['os_family']</code>。但 <strong>2.24 起默认变 False</strong>，届时第一种直接 undefined。</p><p>新代码一律用字典形式，老 playbook 升级前批量替换。</p>",
+ ref:"05 §8.5 / 09 §4.2 第 18 条"},
+
+{id:"A12",vol:"A",diff:2,topic:"magic 变量",
+ q:"要在 web 组的 playbook 里取 db 组第一台机器的 IP，正确写法是？",
+ opts:["{{ groups['db'][0].ansible_host }}",
+       "{{ hostvars[groups['db'][0]].ansible_host }}",
+       "{{ ansible_host['db'][0] }}",
+       "{{ vars.db[0].ansible_host }}"],
+ ans:[1],
+ exp:"<p><code>groups['db']</code> 得到的是<strong>主机名字符串列表</strong>（<code>['db1','db2']</code>），字符串没有 <code>.ansible_host</code> 属性。必须用 <code>hostvars[主机名]</code> 把那台主机的变量字典取出来。</p><p>批量版（生成 upstream）：</p><pre>web_ips: \"{{ groups['web'] | map('extract', hostvars, 'ansible_host') | list }}\"</pre><p>安全版：<code>hostvars.get('db1', {}).get('ansible_host', '127.0.0.1')</code>。</p>",
+ ref:"02 §7.2"},
+
+{id:"A13",vol:"A",diff:2,topic:"handler",
+ q:"关于 handler 的执行时机，正确的是？",
+ opts:["notify 之后立即执行",
+       "该 play 的所有任务执行完之后才统一执行，需要提前触发用 meta: flush_handlers",
+       "在整个 playbook 结束时执行",
+       "每个 task 结束后都执行一次"],
+ ans:[1],
+ exp:"<p>handler 默认在 play 末尾 flush。「改完配置马上要健康检查」的场景会踩坑：</p><pre>tasks:\n  - template: {...}\n    notify: restart nginx\n  - meta: flush_handlers      # 强制立刻执行已 notify 的 handler\n  - uri: {url: \"http://localhost/health\", status_code: 200}</pre><p>配 <code>serial</code> 滚动时，handler 是<strong>每批结束时</strong>都 flush。</p>",
+ ref:"04 §4.2 / §4.3"},
+
+{id:"A14",vol:"A",diff:2,topic:"handler",
+ q:"handler 被 notify 的条件是？",
+ opts:["任务执行成功（ok）",
+       "任务返回 changed=true",
+       "只要写了 notify 就触发",
+       "任务返回 changed=true 或 failed=true"],
+ ans:[1],
+ exp:"<p><strong>只有 changed 才触发</strong>。ok（已符合预期）和 skipped 都不触发；failed 更不触发。</p><p>这正是 handler 实现幂等的关键：第二次跑 template 内容没变 → ok → 不重启服务。同一 handler 被多次 notify 也<strong>只执行一次</strong>（去重）。</p><p>反例：用 <code>command: systemctl restart nginx</code> 代替 handler，每次都重启，既慢又抖动。</p>",
+ ref:"04 §4.2 / 03 §5"},
+
+{id:"A15",vol:"A",diff:3,topic:"handler",
+ q:"同一个 play 里定义了两次 <code>name: restart nginx</code> 的 handler（一个在 role 里、一个在 play 的 handlers 里），notify 它时会发生什么？",
+ opts:["两个都执行",
+       "报错，提示 handler 重名",
+       "只保留最后定义的那个，静默覆盖，不报警告",
+       "执行第一个定义的"],
+ ans:[2],
+ exp:"<p>同名 handler <strong>后者覆盖前者，且完全静默</strong>。play 里的会盖掉 role 里的同名 handler。</p><p>同类静默陷阱：<strong>notify 名字拼错不报错</strong>，只是永远不触发。这两个是「配置改了服务没重启」的头号原因。</p><p>防御：handler 名加 role 前缀（<code>nginx: restart</code>）；用 <code>listen</code> 做一对多；CI 跑 <code>ansible-lint</code>。</p>",
+ ref:"04 §4.2 / 09 §4.4"},
+
+{id:"A16",vol:"A",diff:2,topic:"handler",
+ q:"play 里第 3 个任务 notify 了 handler，第 5 个任务失败导致 play 中止。该 handler 会执行吗？",
+ opts:["会，已经 notify 了就一定执行",
+       "不会，force_handlers 默认是 False",
+       "会，但只在失败的那台主机上",
+       "取决于 ignore_errors"],
+ ans:[1],
+ exp:"<p><code>force_handlers</code> <strong>默认 False</strong>，play 失败时未执行的 handler 直接丢弃。想让「配置已改一半」的主机至少重启到一致状态：</p><pre>- hosts: web\n  force_handlers: true     # 或 cfg 里 force_handlers = True，或 --force-handlers</pre><p>典型场景：滚动更新中某台失败，前面已改配置的主机不重启就会处于「配置新、进程旧」的状态。</p>",
+ ref:"04 §4.2 / 06 §5.4"},
+
+{id:"A17",vol:"A",diff:3,topic:"handler",
+ q:"用 <code>ansible-playbook site.yml --tags config</code> 运行，改配置的任务正常执行且 changed，但标了 <code>tags: [service]</code> 的 restart handler 没执行。原因是？",
+ opts:["handler 不支持 tags",
+       "--tags 会过滤 handler：当前只允许 config，handler 的 service 不在其中",
+       "需要加 --force-handlers",
+       "handler 在 --tags 模式下从不执行"],
+ ans:[1],
+ exp:"<p>tag 过滤同样作用于 handler，于是出现「配置改了、服务没重启」的隐蔽故障。修法：</p><pre>handlers:\n  - name: restart nginx\n    ansible.builtin.systemd: {name: nginx, state: restarted}\n    tags: always            # 无论 --tags 指定什么都执行</pre><p>或在改配置的任务后显式 <code>meta: flush_handlers</code>。</p><p>特殊 tag：<code>always</code>（总执行）、<code>never</code>（默认不执行，需显式 --tags never）、<code>tagged</code>、<code>untagged</code>。facts 收集任务隐式带 always。</p>",
+ ref:"04 §4.2 第 8 条 / §6.2"},
+
+{id:"A18",vol:"A",diff:2,topic:"include/import",
+ q:"下列哪种写法是合法的？",
+ opts:['import_tasks: "{{ item }}.yml" + loop: [a, b]',
+       'include_tasks: "{{ item }}.yml" + loop: [a, b]',
+       "import_playbook 写在 tasks: 下面",
+       "include_tasks 的文件名里用变量会报语法错误"],
+ ans:[1],
+ exp:"<p><code>import_*</code> 是<strong>静态</strong>的（加载时展开）→ 不能用 loop、文件名变量行为怪异、能被 <code>--tags</code>/<code>--start-at-task</code> 定位到子任务。</p><p><code>include_*</code> 是<strong>动态</strong>的（运行到才加载）→ 可以循环、文件名可用变量，但 <code>--tags</code> <strong>不继承到子任务</strong>（要 <code>apply: {tags: [...]}</code>）。</p><p>C 错在 <code>import_playbook</code> 只能写在 playbook 顶层。</p><p>记忆：<strong>要循环/变量文件名 → include；要精确 tag 控制 → import</strong>。</p>",
+ ref:"04 §5 / 09 §4.5"},
+
+{id:"A19",vol:"A",diff:3,topic:"include/import",
+ q:"<code>when</code> 写在 <code>include_tasks</code> 上与写在 <code>import_tasks</code> 上，语义差别是？",
+ opts:["没有差别",
+       "include_*：只判定 include 这一行，为假则整个文件不加载；import_*：条件下发到子文件每个任务逐个判定",
+       "import_* 不支持 when",
+       "两者都只作用于第一行任务"],
+ ans:[1],
+ exp:"<pre>- include_tasks: debian.yml\n  when: ansible_facts['os_family'] == 'Debian'\n  # 为假 → 文件根本不加载，输出里一行 SKIPPED</pre><p><code>import_tasks</code> 因静态展开，条件被复制到子文件每个任务上，输出里会看到子任务逐个 SKIPPED，<code>--list-tasks</code> 里也能看到。</p><p>配套差异：<strong>tags 对 include_* 不继承</strong>，需要 <code>include_tasks: {file: x.yml, apply: {tags: [config]}}</code>。</p>",
+ ref:"04 §5.1 / 06 §1.3"},
+
+{id:"A20",vol:"A",diff:3,topic:"include/import",
+ q:"关于 <code>public</code> 参数，默认值正确的是？",
+ opts:["include_role 默认 public: true",
+       "include_role 默认 public: false，import_role 和 roles: 默认 public: true",
+       "三者都默认 false",
+       "三者都默认 true"],
+ ans:[1],
+ exp:"<p><code>public</code> 控制 role 的变量/handler 是否泄露到 play 全局作用域。</p><p><code>roles:</code> 和 <code>import_role</code> → 默认 <strong>true</strong>（静态加载，外面可见）；<code>include_role</code> → 默认 <strong>false</strong>（动态加载，出了 role 就没了）。</p><p>踩坑现象：<code>include_role</code> 之后想用该 role <code>defaults/main.yml</code> 里的变量 → undefined。解法：<code>include_role: {name: x, public: true}</code>。</p>",
+ ref:"07 §1.4 / 09 §4.5 第 44 条"},
+
+{id:"A21",vol:"A",diff:2,topic:"循环",
+ q:'<code>nested: [[1,2],[3,4]]</code>。<code>loop: \"{{ nested }}\"</code> 与 <code>with_items: \"{{ nested }}\"</code> 分别输出几个 item？',
+ opts:["loop 2 个，with_items 4 个","loop 4 个，with_items 2 个","都是 2 个","都是 4 个"],
+ ans:[0],
+ exp:"<p><code>with_items</code> 会<strong>扁平化一层</strong>（得到 1、2、3、4），<code>loop</code> 不扁平（得到 <code>[1,2]</code> 和 <code>[3,4]</code>）。</p><p>结论：<strong>一律用 loop</strong>，需要扁平化时显式 <code>loop: \"{{ nested | flatten }}\"</code>。</p><p><code>with_*</code> 等价 lookup：<code>with_dict</code> → <code>d | dict2items</code>、<code>with_fileglob</code> → <code>query('fileglob',...)</code>、<code>with_together</code> → <code>zip</code>。</p>",
+ ref:"06 §2.2 / §2.3"},
+
+{id:"A22",vol:"A",diff:3,topic:"循环",
+ q:'<code>loop: \"{{ lookup(\'fileglob\', \'files/*.conf\') }}\"</code> 运行报错或只循环一次，正确修法是？',
+ opts:["改成 with_fileglob，其余不变",
+       '改成 loop: "{{ query(\'fileglob\', \'files/*.conf\') }}"',
+       "在 lookup 外面套 | list 就够了",
+       "lookup 不能用于 loop"],
+ ans:[1],
+ exp:"<p><code>lookup()</code> 返回<strong>字符串</strong>（多值逗号连接），<code>query()</code>（简写 <code>q()</code>）返回<strong>列表</strong>。循环需要列表。</p><p>「套 | list」不对：<code>\"a,b\" | list</code> 会把<strong>字符串拆成字符</strong> → <code>['a',',','b']</code>。这是最诡异的一种错法。</p><p>配套：lookup <strong>在控制节点执行</strong>，<code>lookup('file',...)</code> 读的是控制机的文件；读被控端文件用 <code>slurp</code>。</p>",
+ ref:"06 §2.2 / 09 §4.3 第 24 条"},
+
+{id:"A23",vol:"A",diff:3,topic:"2.19 变更",
+ q:"core 2.19 起，关于 <code>when</code> 条件的硬性要求是？",
+ opts:["必须用 {{ }} 包起来",
+       "必须返回布尔值，非布尔（如非空字符串）直接报错",
+       "只能是简单变量，不能写表达式",
+       "必须配 | bool"],
+ ans:[1],
+ exp:"<p>2.19 模板引擎重写的五大变更之一：<strong>条件表达式必须返回布尔</strong>。2.18 及以前是 truthy 判断（非空字符串即为真）。</p><pre>when: my_flag              # my_flag = \"yes\" → 2.18 通过，2.19+ 报错\nwhen: my_flag | bool       # 显式转换，跨版本安全</pre><p>过渡开关 <code>allow_broken_conditionals = True</code> 可降级为警告（<strong>将来移除</strong>，只用于升级排障期）。</p><p>A 恰是最常见错误写法：<code>when: \"{{ x }}\"</code> 是双重模板化，任何版本都不该写。</p>",
+ ref:"05 §8.1 / 06 §1.1"},
+
+{id:"A24",vol:"A",diff:3,topic:"模板",
+ q:'Jinja2 模板 <code>{% if \"false\" %}YES{% else %}NO{% endif %}</code> 的输出是？',
+ opts:['NO，字符串 \"false\" 表示假',"YES，非空字符串在 Jinja2 里恒为真","报错","空输出"],
+ ans:[1],
+ exp:"<p>Jinja2 判真假看「是否为空」，<code>\"false\"</code>、<code>\"no\"</code>、<code>\"0\"</code> 都是<strong>非空字符串 → 真</strong>。</p><pre>{% if feature_flag | bool %}     # 用 bool filter 解析 \"yes\"/\"true\"/\"1\"</pre><p>相关：<code>{% set %}</code> 在循环里<strong>不生效</strong>（作用域问题），累加要用 <code>namespace</code>；字符串拼接用 <code>~</code> 不用 <code>+</code>。</p>",
+ ref:"09 §4.3 第 30~32 条 / 05 §6.2"},
+
+{id:"A25",vol:"A",diff:3,topic:"模块",
+ q:"用 <code>lineinfile</code> 的 <code>regexp</code> 改配置文件，结果<strong>原本匹配到的 5 行只剩 1 行</strong>。原因是？",
+ opts:["lineinfile 只能处理单行文件",
+       "lineinfile 的语义就是「保证只有一行匹配 regexp」，多余匹配行会被删除",
+       "缺少 backup: yes",
+       "regexp 写错了"],
+ ans:[1],
+ exp:"<p><code>lineinfile</code> 的目标是「确保文件里<strong>有且只有一行</strong>满足条件」，所以它会<strong>删掉所有匹配行只留一行</strong>。批量替换多行用 <code>replace</code>，维护多行块用 <code>blockinfile</code>（带 BEGIN/END marker）。</p><p>同类必记：<code>copy</code> 的 src 带不带尾部 <code>/</code> 语义不同；<code>unarchive</code> 的 dest 必须已存在；<code>file: state: touch</code> 每次都 changed；<code>state: latest</code> 是反模式（用 <code>present</code> + 钉版本）。</p>",
+ ref:"09 §4.7 / 03 §4.2"},
+
+/* ───── B 卷 · 多选 ───── */
+{id:"B1",vol:"B",diff:2,topic:"EX294",
+ q:"EX294 的核心要求是「所有配置必须在重启后依然生效」。下列哪些写法满足持久化要求？",
+ opts:["systemd: {name: nginx, enabled: yes, state: started}",
+       "firewalld: {service: http, permanent: yes, immediate: yes, state: enabled}",
+       "sysctl: {name: vm.max_map_count, value: '262144', sysctl_set: yes}",
+       "command: sysctl -w vm.max_map_count=262144",
+       "mount: {path: /data, src: /dev/vdb1, fstype: xfs, state: mounted}",
+       "shell: echo 'vm.max_map_count=262144' &gt;&gt; /etc/sysctl.conf"],
+ ans:[0,1,2,4],
+ exp:"<p><strong>A</strong> <code>enabled: yes</code> 写 systemd 符号链接。<strong>B</strong> 两个参数缺一不可：<code>permanent</code> 写规则文件（重启后生效）、<code>immediate</code> 让当前立刻生效——<strong>只写 permanent 是考试第一失分点</strong>。<strong>C</strong> 默认写 sysctl.conf + <code>sysctl_set</code> 立即生效。<strong>E</strong> <code>state: mounted</code> = 写 fstab <strong>并且</strong>立即挂载（<code>present</code> 只写 fstab）。</p><p><strong>D 错</strong>：<code>sysctl -w</code> 只改运行时。<strong>F 错</strong>：虽然写了文件，但当前不生效，且 shell 追加不幂等（跑两次两行）。</p><p>同类：改 systemd unit 必须 <code>daemon_reload: yes</code>；<code>cron</code> 必写 <code>name</code>。</p>",
+ ref:"09 §3.5 / 03 §5"},
+
+{id:"B2",vol:"B",diff:2,topic:"tags",
+ q:"下列关于特殊 tag 的说法，正确的有？",
+ opts:["always：无论 --tags 指定什么都执行，除非显式 --skip-tags always",
+       "never：默认不执行，必须显式 --tags never 才跑",
+       "tagged：只运行已经打了 tag 的任务",
+       "untagged：只运行没有打 tag 的任务，常用来找漏标的任务",
+       'tag 名可以用变量，如 tags: \"{{ my_tag }}\"',
+       "facts 收集任务隐式带 always，不会被 --tags 过滤掉"],
+ ans:[0,1,2,3,5],
+ exp:"<p><strong>E 错</strong>：tag 名<strong>不能用变量</strong>（tag 在静态解析阶段就要确定），<code>tags: \"{{ t }}\"</code> 在 <code>import_*</code> 场景不生效。</p><p>实用组合：<code>--tags config,nginx</code>（并集）、<code>--skip-tags slow</code>（排除）、<code>--list-tags</code>、<code>--list-tasks --tags config</code>（预演）。</p>",
+ ref:"04 §6.2 / §6.3"},
+
+{id:"B3",vol:"B",diff:3,topic:"2.19 变更",
+ q:"core 2.19（Ansible 12）模板引擎重写包含下列哪些变更？",
+ opts:["Jinja2 native 模式强制启用，jinja2_native 配置项弃用且无效",
+       "Data Tagging：变量携带来源标记，报错带文件路径 + 行列号",
+       "信任模型反转：只有标记为可信来源的字符串才会被模板化",
+       "移除多趟模板化（模板里套模板不再支持）",
+       "条件表达式必须返回布尔",
+       "with_items 被移除"],
+ ans:[0,1,2,3,4],
+ exp:"<p><strong>F 错</strong>：<code>with_*</code> 仍可用（只是不推荐，建议统一 <code>loop</code>）。前五条就是官方总结的「五大变更」。</p><p>升级时最常炸的三个表现：① 列表传给字符串 filter 后不再自动解析回 list（要用 <code>map('replace',...)</code>）；② 模板结果为 <code>None</code> <strong>不再变空串</strong>，写进文件是字面量 None；③ <code>range()</code> 不能直接从模板返回（要 <code>| list</code>）。</p>",
+ ref:"05 §8.1 / §8.2"},
+
+{id:"B4",vol:"B",diff:2,topic:"性能",
+ q:"下列哪些是有效的提速手段？",
+ opts:["forks = 50（默认只有 5）",
+       "pipelining = True（需 sudoers 配 !requiretty）",
+       "ssh_args 加 -o ControlMaster=auto -o ControlPersist=600s",
+       "gather_facts: false 或 gather_subset: ['!all','min']",
+       "strategy: free（任务间无依赖时）",
+       "把 1000 次 copy 循环换成 1 次 synchronize",
+       "internal_poll_interval 调到 60"],
+ ans:[0,1,2,3,4,5],
+ exp:"<p><strong>G 错</strong>：<code>internal_poll_interval</code> 默认 <strong>0.001 秒</strong>，调到 60 会让 async 任务轮询延迟到分钟级。</p><p>收益排序：<strong>代码层（F，减少任务数）&gt; 连接层（A/B/C）&gt; facts 层（D）&gt; 执行层（E）</strong>。循环 1000 次 copy = 1000 次模块打包传输，一次 rsync 就搞定。</p><p><code>forks</code> 不是越大越好：每个 fork 约 30–60MB 内存，还受控制节点 CPU/带宽和目标端 <code>sshd MaxStartups</code> 限制；&gt;500 台建议分组 + 多控制节点。</p>",
+ ref:"08 §6.1–6.4"},
+
+{id:"B5",vol:"B",diff:2,topic:"vault",
+ q:"关于 <code>ansible-vault</code>，下列说法正确的有？",
+ opts:["encrypt_string 'P@ss' --name 'vault_pw' 可以只加密一个变量，明文文件里保留引用",
+       "rekey secret.yml 用来更换加密密码",
+       "view 不解密到磁盘，比 decrypt 更安全",
+       "Vault ID（--vault-id dev@prompt）支持多环境用不同密码",
+       "vault 只能加密整个文件，不能加密单个字符串",
+       "运行时需要 --ask-vault-pass 或 vault_password_file 提供密码"],
+ ans:[0,1,2,3,5],
+ exp:"<p><strong>E 错</strong>：<code>encrypt_string</code> 就是干这个的，也是<strong>生产标准做法</strong>——明文与密文分离：</p><pre># group_vars/prod/main.yml（明文，可 review）\ndb_password: \"{{ vault_db_password }}\"\n# group_vars/prod/vault.yml（密文，提交 git）\nvault_db_password: \"S3cr3t\"</pre><p>密码提供优先级：<code>--vault-id</code> &gt; <code>ANSIBLE_VAULT_PASSWORD_FILE</code> &gt; <code>vault_password_file</code> 配置项。密码文件务必 <code>chmod 600</code>。</p>",
+ ref:"07 §4.2 / §4.4 / §4.5"},
+
+{id:"B6",vol:"B",diff:3,topic:"2.22 变更",
+ q:"core 2.22 的 Secret Masking 机制下，下列说法正确的有？",
+ opts:["已注册为 secret 的值在所有输出边界统一替换为 $REDACTED$",
+       "debug 模块无法显示已注册的 secret，任何 verbosity 都不行",
+       "--ask-pass / --ask-vault-pass 输入的密码会自动注册为 secret",
+       "vars_prompt 中 private: true 的输入会自动注册为 secret",
+       "新增 register_secret 和 mask_secrets 两个 Jinja filter 供用户使用",
+       "网络设备的 persistent_log_messages 也在遮蔽范围内，可以放心",
+       "真实值仍留在 result 数据结构里，只是在输出时被遮蔽"],
+ ans:[0,1,2,3,4,6],
+ exp:"<p><strong>F 错，且是重要安全提示</strong>：<code>ansible-connection</code> 进程拿不到控制节点的 secret 注册表，网络设备的持久连接日志<strong>不在遮蔽范围内</strong>，敏感数据可能明文出现在 <code>~/.ansible/pc/</code> 下。</p><p><strong>G 是关键</strong>：2.22 之前 <code>no_log</code> 会把参数值替换成 <code>VALUE_SPECIFIED_IN_NO_LOG_PARAMETER</code>（真实值丢失），现在<strong>真实值保留在 result 里</strong>，只在输出边界遮蔽。副作用：callback 拿到的是遮蔽后的值，<strong>数字型 secret 会变成字符串 <code>$REDACTED$</code></strong>（类型都变了）。</p><p>移除计划：<code>heuristic_log_sanitize()</code>、<code>remove_values()</code>、<code>run_cmd()</code> 的 <code>live</code> 参数都在 <strong>2.25</strong> 移除。</p>",
+ ref:"07 §5.3"},
+
+{id:"B7",vol:"B",diff:2,topic:"role",
+ q:"一个 role 目录里，下列哪些是<strong>可选</strong>的？",
+ opts:["tasks/main.yml","defaults/main.yml","vars/main.yml","handlers/main.yml",
+       "meta/main.yml","templates/ 和 files/","library/、module_utils/、filter_plugins/"],
+ ans:[1,2,3,4,5,6],
+ exp:"<p><strong>只有 <code>tasks/main.yml</code> 是必需的</strong>（A 不选）。这是 EX294「创建 role」的判分点：结构不对（任务写进 <code>tasks/tasks.yml</code>、缺 main.yml）会直接导致 role 加载失败。</p><p>自动查找规则：<code>copy: src=x.conf</code> → <code>roles/&lt;role&gt;/files/x.conf</code>；<code>template: src=n.conf</code>（省后缀）→ <code>templates/n.conf.j2</code>（自动补 .j2）；<code>vars_files</code> 相对 <strong>playbook</strong> 而不是 role。</p><p><code>library/</code>、<code>module_utils/</code>、<code>filter_plugins/</code> 是 role 的<strong>私有插件目录</strong>，只在该 role 内可用。</p>",
+ ref:"07 §1.2"},
+
+{id:"B8",vol:"B",diff:2,topic:"插件",
+ q:"下列关于插件的说法正确的有？",
+ opts:["19 种插件里只有 modules（和 module_utils）在被控端执行，其余都在控制端",
+       "template 能渲染 Jinja2，是因为背后有 action plugin 在控制端先渲染再调 copy",
+       "package 是 action plugin，会按 facts 自动分发到 yum/apt",
+       "lookup 插件在被控端执行，读的是被控机的文件",
+       "strategy 插件（linear/free）决定任务调度顺序",
+       "查 lookup 文档用 ansible-doc -t lookup ansible.builtin.file",
+       "connection 插件包括 ssh、paramiko、local、winrm、psrp、network_cli、docker、kubectl"],
+ ans:[0,1,2,4,5,6],
+ exp:"<p><strong>D 错</strong>：<strong>lookup 在控制节点执行</strong>。<code>lookup('file','/etc/x')</code> 读的是<strong>控制机</strong>的文件。要在被控端读用 <code>slurp</code>，或 <code>copy</code> 配 <code>remote_src: yes</code>。</p><p>这条区别很要命：<code>loop: \"{{ lookup('file','users.txt') }}\"</code> 在 CI 容器里跑得好好的，换台机器执行就找不到文件。</p>",
+ ref:"10 §1.1 / §2 / 05 §7.3"},
+
+{id:"B9",vol:"B",diff:2,topic:"幂等",
+ q:"下列「不幂等 → 幂等」的改造，正确的有？",
+ opts:["shell: systemctl enable --now nginx → systemd: {name: nginx, enabled: yes, state: started}",
+       "shell: useradd devops → user: {name: devops, state: present}",
+       "command: /opt/install.sh → command: {argv: [...], creates: /opt/.installed}",
+       "shell: sed -i ... → replace: {path, regexp, replace}",
+       "yum: {name: x, state: latest} → yum: {name: 'x-1.2.3', state: present} + 单独的升级 play",
+       "只读命令 → 加 changed_when: false",
+       "copy 后 shell: systemctl restart x → copy + notify: restart x"],
+ ans:[0,1,2,3,4,5,6],
+ exp:"<p>七条全对，这就是幂等心法的完整清单。补充两条：</p><p><code>command</code>/<code>shell</code> <strong>默认不幂等</strong>，三种收口：<code>creates:</code>、<code>removes:</code>、<code>changed_when: false</code>。<code>command</code> 不支持 <code>|</code> <code>&gt;</code> <code>&amp;&amp;</code> <code>$VAR</code> <code>*</code>，需要 shell 特性时用 <code>shell</code> 且指定 <code>executable: /bin/bash</code>。</p><p>幂等三连问：① 连跑两次第二次 changed 是不是全 0？② 中途 Ctrl+C 再跑能否恢复？③ <code>--check --diff</code> 输出是不是只有真正要改的部分？</p>",
+ ref:"03 §5 / 06 §7"},
+
+{id:"B10",vol:"B",diff:3,topic:"执行控制",
+ q:"关于 <code>serial</code>、<code>run_once</code>、<code>throttle</code>，下列说法正确的有？",
+ opts:['serial: [\"1\",\"5\",\"20%\"] 是金丝雀写法：第 1 批 1 台，第 2 批 5 台，之后每批 20%',
+       "max_fail_percentage 是按批计算的，默认 0（一台失败即中止整批）",
+       "serial: 10 + forks: 5 → 每批 10 台，但同时只有 5 台真正并行",
+       "run_once: true 的任务，其 register 变量在所有主机上都可用",
+       "throttle: 3 限制单个任务最多 3 台并行，适合打限速 API",
+       "serial 下 run_once 只在第一批的第一台执行",
+       "serial 下 handler 在每批结束时都会 flush"],
+ ans:[0,1,2,4,5,6],
+ exp:"<p><strong>D 错</strong>，这是 run_once 的头号坑：register 的变量<strong>只存在于实际执行的那台主机</strong>，其他主机访问会 undefined。而且 <code>--limit</code> 会改变「第一台是谁」。</p><p>变通：<code>run_once</code> + <code>delegate_to: localhost</code>，其他主机用 <code>hostvars['localhost']</code> 读；或把结果写文件再 <code>slurp</code>。</p><p>C 要记住：<code>serial</code>（每批多少台）和 <code>forks</code>（同时并行几个连接，默认 5）是两个独立维度。</p>",
+ ref:"04 §8.2 / §8.3"},
+
+{id:"B11",vol:"B",diff:2,topic:"调试",
+ q:"「变量值不对 / 是 undefined」时，下列哪些是有效的排查命令？",
+ opts:['ansible node1 -m debug -a \"var=hostvars[inventory_hostname]\"',
+       "ansible-inventory --host node1 --yaml",
+       "ansible-config dump --only-changed",
+       "ansible-playbook site.yml --syntax-check",
+       "grep -rn 'my_var' inventory/ group_vars/ host_vars/ roles/",
+       "ansible-inventory --graph",
+       "ansible-playbook site.yml -vvvv"],
+ ans:[0,1,2,4,5,6],
+ exp:"<p><strong>D 不合适</strong>：<code>--syntax-check</code> 只查 YAML/结构语法，<strong>不解析变量值</strong>，对「变量为什么是这个值」毫无帮助（虽然它仍是每次改完 playbook 该跑的第一条命令）。</p><p>救急四命令：</p><pre>ansible-config dump --only-changed\nansible-inventory --host X --yaml\nansible X -m debug -a \"var=hostvars[inventory_hostname]\"\nansible-playbook x.yml --syntax-check &amp;&amp; ansible-playbook x.yml -CD -v</pre><p><code>--graph</code> 看分组拓扑（排查 pattern），<code>-vvvv</code> 看模块传输与原始 JSON（排查模块行为）。</p>",
+ ref:"05 §9 / 08 §7"},
+
+{id:"B12",vol:"B",diff:2,topic:"EX294",
+ q:"相比老题库，2026 现行 EX294 考纲<strong>新增</strong>了哪些内容？",
+ opts:["ansible-navigator（TUI 运行 playbook、浏览 inventory、查文档、生成 artifact）",
+       "基础 Git 操作（clone、add、commit、push）",
+       "VS Code + Ansible 扩展，在 dev container 里运行 playbook",
+       "编写自定义 Python 模块并发布到 Galaxy",
+       "编辑 ansible-navigator.yml",
+       "Ansible Lightspeed 提示词工程"],
+ ans:[0,1,2,4],
+ exp:"<p><strong>D 错</strong>：EX294 <strong>不要求</strong>写 Python 模块（那属于工程化进阶）。F 不在考纲里。</p><p>必须专门练的命令：</p><pre>ansible-navigator run site.yml --pae false   # pae = playbook artifact enable\nansible-navigator inventory -i hosts.yml\nansible-navigator doc ansible.builtin.copy --mode stdout\nansible-navigator replay artifact.json</pre><p>考试形式：<strong>完全实操、无选择题、无外网</strong>，但自带文档可查（<code>ansible-doc</code>、<code>ansible-navigator doc</code>、<code>/usr/share/doc/</code>）。前置 RHCSA 水平。</p>",
+ ref:"09 §3.1–3.3"},
+
+/* ───── C 卷 · 判断 ───── */
+{id:"C1",vol:"C",diff:2,topic:"条件",
+ q:'<code>when: \"{{ ansible_facts[\'os_family\'] == \'RedHat\' }}\"</code> 是推荐写法。',
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>when</code> 后面<strong>直接写 Jinja2 表达式，不加 {{ }}</strong>：</p><pre>when: ansible_facts['os_family'] == 'RedHat'    # 正确</pre><p><code>when</code> 本身就是表达式上下文，再加 <code>{{ }}</code> 是双重模板化，<code>ansible-lint</code> 报 <code>jinja[syntax]</code>。</p><p>同类错误：<code>debug: var=\"{{ x }}\"</code> 错 → <code>debug: var=x</code>（<code>var</code> 要变量名，<code>msg</code> 才要模板）。</p>",
+ ref:"06 §1.1 / 09 §4.2 第 11~12 条"},
+
+{id:"C2",vol:"C",diff:2,topic:"配置",
+ q:"<code>transport = smart</code> 是 ansible-core 2.22 里 <code>ansible.cfg</code> 的合法配置。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>transport = smart</code> <strong>在 core 2.20 已被移除</strong>，现在直接写具体插件名：</p><pre>[defaults]\ntransport = ssh        # 或 paramiko / local / winrm ...</pre><p>老配置照抄会报错或被忽略。查当前版本支持哪些连接插件：<code>ansible-doc -t connection -l</code>。</p>",
+ ref:"09 §4.6 第 49 条 / 08 §1"},
+
+{id:"C3",vol:"C",diff:2,topic:"幂等",
+ q:"<code>ansible.posix.sysctl</code> 加上 <code>sysctl_set: yes</code> 后，参数既立即生效，也会写入 sysctl 配置文件从而在重启后保留。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>sysctl 模块默认写 <code>/etc/sysctl.conf</code>（持久），<code>sysctl_set: yes</code> 让它<strong>同时</strong>立刻生效，<code>reload: yes</code> 触发重载。「持久 + 立即」一次满足。</p><p>两个反例：</p><pre># 只改运行时，重启丢失\n- command: sysctl -w vm.max_map_count=262144\n# 只改文件、当前不生效，且不幂等（跑两次追加两行）\n- shell: echo 'vm.max_map_count=262144' &gt;&gt; /etc/sysctl.conf</pre><p>同类持久化：systemd 要 <code>enabled: yes</code>、firewalld 要 <code>permanent</code>+<code>immediate</code>、mount 要 <code>state: mounted</code>。</p>",
+ ref:"03 §5 / 09 §3.5"},
+
+{id:"C4",vol:"C",diff:1,topic:"幂等",
+ q:"<code>package: {name: nginx, state: latest}</code> 是生产推荐写法，能保证版本最新。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>state: latest</code> 是<strong>反模式</strong>：① <strong>不幂等</strong>——上游一发新版就 changed，配置管理变成「随机变更发生器」；② <strong>不可控</strong>——生产版本该由你决定；③ 每次查最新版本，<strong>慢</strong>。</p><p>正确：<code>state: present</code> + 钉版本（<code>name: 'nginx-1.24.0'</code>），升级走单独的、有审批的升级 play。</p>",
+ ref:"09 §4.7 第 58 条 / 03 §4.3"},
+
+{id:"C5",vol:"C",diff:2,topic:"模块",
+ q:"<code>unarchive</code> 的 <code>remote_src: yes</code> 表示源文件已经在<strong>被控端</strong>，不会再从控制节点传输过去。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>默认 <code>remote_src: no</code>（src 在控制端，会先传输过去）；设 <code>yes</code> 则直接用被控端已有的文件（比如前一步 <code>get_url</code> 下载的包）。</p><pre>- get_url: {url: \"...\", dest: /tmp/app.tar.gz, mode: \"0640\"}\n- unarchive: {src: /tmp/app.tar.gz, dest: /opt/app, remote_src: yes, creates: /opt/app/VERSION}</pre><p>两个配套坑：① <code>dest</code> 目录<strong>必须已存在</strong>（不会自动创建），前面要先 <code>file: state: directory</code>；② 不加 <code>creates</code> 收口，每次解压都 changed。</p>",
+ ref:"09 §4.7 第 59 条 / 03 §4.2"},
+
+{id:"C6",vol:"C",diff:2,topic:"变量",
+ q:"<code>hash_behavior = merge</code> 是官方推荐的字典合并方式。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong>默认是 <code>replace</code>（字典整体替换），<strong>官方不推荐 merge</strong>：它是全局开关，影响所有字典合并行为，容易出诡异 bug，还让「变量哪来的」更难查。</p><p>需要合并用 <code>combine</code> filter，显式、局部、可读：</p><pre>merged: \"{{ base | combine(override, recursive=true) }}\"\n# base={a:1,b:{x:1}} + override={b:{y:2},c:3} → {a:1,b:{x:1,y:2},c:3}</pre>",
+ ref:"05 §2.2"},
+
+{id:"C7",vol:"C",diff:2,topic:"执行控制",
+ q:"<code>serial: 10</code> 表示同时有 10 台机器并行执行任务。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>serial</code> 和 <code>forks</code> 是<strong>两个独立维度</strong>：<code>serial</code> = 每批多少台主机（批次控制，服务滚动发布）；<code>forks</code> = 同时并行的 SSH 连接数（默认 <strong>5</strong>）。</p><p><code>serial: 10</code> + <code>forks: 5</code> → 每批 10 台，但同时只有 5 台真在跑。要真并行 10 台，两个都得 ≥10。</p>",
+ ref:"04 §8.2 / 08 §6.1"},
+
+{id:"C8",vol:"C",diff:1,topic:"调试",
+ q:"<code>ansible-doc -s ansible.builtin.user</code> 会输出该模块的<strong>参数速查片段</strong>，可以直接抄进 playbook。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong><code>-s</code>（snippet）是<strong>考试和日常最实用的一条命令</strong>：输出带注释的 YAML 骨架，参数名一目了然。</p><pre>ansible-doc -s ansible.builtin.user          # 参数速查（最常用）\nansible-doc ansible.builtin.firewalld        # 完整文档 + EXAMPLES\nansible-doc -l | grep -i firewall            # 按关键字找模块\nansible-doc -t lookup ansible.builtin.file   # 查非模块插件</pre><p>EX294 考场无外网，<code>ansible-doc</code> 就是你的文档来源，务必练熟。</p>",
+ ref:"09 §3.4 / 03 §6"},
+
+{id:"C9",vol:"C",diff:3,topic:"模块",
+ q:"<code>synchronize</code> 底层调用 rsync，所以 <code>src</code> 结尾带不带 <code>/</code> 会改变语义，<code>mode: pull</code> 会反转传输方向。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>rsync 语义：<code>src: files/app/</code>（<strong>带</strong>斜杠）→ 把 app <strong>里面的内容</strong>铺到 dest；<code>src: files/app</code>（不带）→ 把 app <strong>这个目录本身</strong>放进 dest，得到 <code>dest/app/...</code>。</p><p><code>copy</code> 模块的 src 也遵循同样规则（很多人以为 copy 没这语义，实际有）。</p><p><code>mode: pull</code> = 从远端拉到控制节点，方向反转；<code>synchronize</code> 内部是用 <code>delegate_to</code> 实现的，要理解委托语义才能判断谁连谁。</p>",
+ ref:"09 §4.7 第 55/60 条 / 03 §4.2"},
+
+{id:"C10",vol:"C",diff:3,topic:"2.19 变更",
+ q:"core 2.19+ 里，<code>{{ maybe_undefined_var }}</code> 在变量未定义时会渲染成空字符串。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong>这是 2.19 模板重写的破坏性变更之一：<strong>结果为 None 不再自动变成空串</strong>，写进文件就是字面量 <code>None</code>。</p><pre>value: \"{{ x | default('', true) }}\"                                   # 显式给空串\nvalue: \"{% if x is defined %}{{ x }}{% else %}{{ '' }}{% endif %}\"     # 条件写法</pre><p>升级 2.19 时，模板里所有「靠 undefined 渲染成空」的地方都要排查。</p>",
+ ref:"05 §8.2 ②"},
+
+{id:"C11",vol:"C",diff:2,topic:"变量",
+ q:"<code>set_fact</code> 设置的变量会自动广播到本次 play 的所有主机。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>set_fact</code> 是<strong>主机级</strong>的：只给当前正在处理的那台主机设置，其他主机看不到。要让所有主机都拿到：</p><pre>- name: 在一台机器上算出来\n  command: cat /opt/cluster.conf\n  run_once: true\n  delegate_to: localhost\n  register: cluster_conf\n- name: 广播到所有主机\n  set_fact:\n    conf: \"{{ hostvars['localhost'].cluster_conf.stdout }}\"</pre><p>另外：<code>set_fact</code>/<code>register</code> 是第 19 级，<strong>高于 play vars</strong>，会「粘住」，后续 play 也看得到。</p>",
+ ref:"09 §4.2 第 20 条 / 05 §5.2"},
+
+{id:"C12",vol:"C",diff:2,topic:"连接",
+ q:"开启 <code>pipelining = True</code> 需要被控端 sudoers 配置 <code>Defaults !requiretty</code>。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>pipelining 通过 SSH 管道直接把模块喂给远端 Python，省掉「写临时文件 → 执行 → 删除」的往返，<strong>性能收益明显</strong>。但 sudo 默认要求 tty，所以老系统上必须：</p><pre>Defaults:%wheel !requiretty</pre><p>（RHEL7/CentOS7 时代尤其常见；新系统 sudo 默认不要求 tty，配置留着也无害。）</p><p>配套的另一个坑：<code>control_path</code> 路径超过 <strong>104 字符</strong>会导致 ControlMaster socket 创建失败——主机名很长时用 <code>control_path = ~/.ansible/cp/%%h-%%r</code>。</p>",
+ ref:"08 §2.3 / 09 §4.6 第 46~47 条"},
+
+{id:"C13",vol:"C",diff:3,topic:"委托",
+ q:"<code>delegate_to</code> 只改变任务<strong>在哪台机器上执行</strong>，任务里引用的变量仍然来自 inventory 中的当前主机。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>这是 delegate_to 最反直觉的一点：委托改变的是执行位置，<strong>变量作用域不变</strong>——模板仍用「当前主机」的 vars 渲染。想真正拿控制节点的数据：</p><pre>- set_fact:\n    ctrl_ip: \"{{ ansible_facts['default_ipv4']['address'] }}\"\n  delegate_to: localhost\n  delegate_facts: true        # 收集的是 localhost 的 facts</pre><p>配套两个坑：① <code>delegate_to: localhost</code> + <code>gather_facts</code> 收到的是<strong>控制节点</strong>的 facts；② <code>run_once</code> + <code>delegate_to</code> + <code>register</code> 的结果，其他主机要用 <code>hostvars['localhost']</code> 才读得到。</p>",
+ ref:"09 §4.6 第 50~52 条 / 04 §9"},
+
+{id:"C14",vol:"C",diff:3,topic:"循环",
+ q:"<code>until</code> 可以和 <code>loop</code> 一起使用，实现「每个 item 独立重试直到成功」。",
+ opts:["对","错"],ans:[1],
+ exp:"<p><strong>错。</strong><code>until</code> + <code>loop</code> 是<strong>整个循环一起重试</strong>，不是单 item 重试。已成功的 item 会被<strong>重复执行</strong>——任务不幂等就出事了。</p><p>要单 item 独立重试，拆成 include_tasks + loop，把 until 放进被 include 的文件：</p><pre># 主文件\n- include_tasks: wait_one.yml\n  loop: \"{{ services }}\"\n\n# wait_one.yml\n- uri: {url: \"http://{{ item }}/health\"}\n  register: r\n  until: r.status == 200\n  retries: 30\n  delay: 5</pre><p>另外：<code>until</code> <strong>必须配 register</strong>（条件要读注册变量的字段）；三件套是 <code>retries</code> + <code>delay</code> + <code>until</code>。</p>",
+ ref:"06 §3 / 09 §4.3 第 27~28 条"},
+
+{id:"C15",vol:"C",diff:3,topic:"模板",
+ q:"<code>lookup('file', '/etc/app.conf')</code> 读的是<strong>控制节点</strong>上的文件，不是被控节点的。",
+ opts:["对","错"],ans:[0],
+ exp:"<p><strong>对。</strong>所有 lookup 插件都在<strong>控制端</strong>执行（<code>file</code>/<code>env</code>/<code>pipe</code>/<code>vault</code>/<code>password</code>/<code>first_found</code>）。所以 <code>loop: \"{{ query('fileglob','files/*') }}\"</code> 匹配的是控制机上的目录——CI 容器里跑得好好的，换台机器执行就找不到文件。</p><p>读被控端文件：</p><pre>- slurp: {src: /etc/app.conf}\n  register: f\n- set_fact:\n    content: \"{{ f.content | b64decode }}\"      # slurp 返回 base64</pre><p>顺带：<code>command</code> 模块<strong>不经过 shell</strong>，不支持 <code>|</code> <code>&gt;</code> <code>&amp;&amp;</code> <code>$VAR</code> <code>*</code>；需要 shell 特性时换 <code>shell</code> + <code>executable: /bin/bash</code>，只读命令记得 <code>changed_when: false</code>。</p>",
+ ref:"05 §7.3 / 09 §4.7 第 53 条"},
+];
+
+/* ══════════════════════════════════════════════════════════
+   状态与渲染
+   ══════════════════════════════════════════════════════════ */
+const KEY = 'ansible-exam-v1';
+const SCORE = {A:2, B:3, C:2};
+const LETTER = ['A','B','C','D','E','F','G'];
+let state = {picked:{}, filter:'all', shownExp:{}};
+
+function load(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const s = JSON.parse(raw);
+      if(s && typeof s === 'object') state = Object.assign(state, s);
+    }
+  }catch(err){ /* 隐私模式/被禁用：照常工作，只是不记忆 */ }
+}
+function save(){
+  try{ localStorage.setItem(KEY, JSON.stringify(state)); }catch(err){}
+}
+
+/* 计分：A/C 全对得满分；B 无错选且漏选得 1 分，含错选 0 分 */
+function grade(q, picked){
+  if(!picked || !picked.length) return {st:'skip', pt:0};
+  const ans = q.ans, set = new Set(picked);
+  const wrong = [...set].filter(i => !ans.includes(i));
+  const hit = ans.filter(i => set.has(i));
+  if(wrong.length) return {st:'fail', pt:0};
+  if(hit.length === ans.length) return {st:'ok', pt:SCORE[q.vol]};
+  return q.vol === 'B' ? {st:'part', pt:1} : {st:'fail', pt:0};
+}
+
+const quiz = document.getElementById('quiz');
+
+function render(){
+  const f = state.filter;
+  const list = BANK.filter(q => {
+    if(f === 'all') return true;
+    if(f === 'wrong'){ const g = grade(q, state.picked[q.id]); return g.st === 'fail' || g.st === 'part'; }
+    return q.vol === f;
+  });
+
+  quiz.innerHTML = list.length ? '' :
+    '<p style="color:var(--ink-faint);font-family:var(--font-mono);font-size:.85rem;padding:2rem 0;text-align:center">' +
+    (f === 'wrong' ? '还没有答错的题（或者还没开始答）' : '没有题目') + '</p>';
+
+  list.forEach(q => quiz.appendChild(card(q)));
+  updateHud();
+}
+
+function card(q){
+  const picked = state.picked[q.id] || [];
+  const g = grade(q, picked);
+  const locked = g.st !== 'skip';
+  const isMulti = q.ans.length > 1;
+
+  const el = document.createElement('section');
+  el.className = 'qcard' + (g.st === 'ok' ? ' s-ok' : (g.st === 'fail' || g.st === 'part') ? ' s-fail' : '');
+
+  const stars = '★'.repeat(q.diff) + '☆'.repeat(3 - q.diff);
+  const head = document.createElement('div');
+  head.className = 'qhead';
+  head.innerHTML =
+    '<span class="qid">' + q.id + '</span>' +
+    '<span class="chip">' + stars + '</span>' +
+    '<span class="chip">' + q.topic + '</span>' +
+    (isMulti ? '<span class="chip multi">多选 ' + q.ans.length + ' 项</span>' : '') +
+    (q.vol === 'C' ? '<span class="chip">判断</span>' : '');
+  el.appendChild(head);
+
+  const qt = document.createElement('div');
+  qt.className = 'qtext';
+  qt.innerHTML = q.q;
+  el.appendChild(qt);
+
+  const ul = document.createElement('div');
+  ul.className = 'opts';
+  q.opts.forEach((text, i) => {
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.type = 'button';
+    const isPicked = picked.includes(i);
+    const isAns = q.ans.includes(i);
+    if(locked){
+      if(isAns) b.classList.add('right');
+      else if(isPicked) b.classList.add('wrong');
+    }else if(isPicked){
+      b.classList.add('picked');
+    }
+    b.disabled = locked;
+    const keyLabel = q.vol === 'C' ? (i === 0 ? 'T' : 'F') : LETTER[i];
+    b.innerHTML = '<span class="key">' + keyLabel + '</span><span class="body">' + text + '</span>';
+    b.addEventListener('click', () => {
+      if(locked) return;
+      if(isMulti){
+        const cur = state.picked[q.id] || [];
+        state.picked[q.id] = cur.includes(i) ? cur.filter(x => x !== i) : cur.concat([i]);
+      }else{
+        state.picked[q.id] = [i];
+      }
+      save(); render();
+    });
+    ul.appendChild(b);
+  });
+  el.appendChild(ul);
+
+  const foot = document.createElement('div');
+  foot.className = 'qfoot';
+
+  if(isMulti && !locked){
+    const sb = document.createElement('button');
+    sb.className = 'submit'; sb.type = 'button';
+    sb.textContent = '提交本题（已选 ' + picked.length + '）';
+    sb.disabled = picked.length === 0;
+    sb.addEventListener('click', () => { state.shownExp[q.id] = true; save(); render(); });
+    foot.appendChild(sb);
+  }
+
+  if(locked){
+    const v = document.createElement('span');
+    v.className = 'verdict ' + (g.st === 'ok' ? 'ok' : g.st === 'part' ? 'part' : 'fail');
+    v.textContent = g.st === 'ok' ? '✔ 答对 +' + g.pt
+                  : g.st === 'part' ? '◐ 漏选 +1'
+                  : '✘ 答错 +0';
+    foot.appendChild(v);
+  }
+
+  const pk = document.createElement('button');
+  pk.className = 'peek'; pk.type = 'button';
+  const opened = !!state.shownExp[q.id];
+  pk.textContent = opened ? '收起解析' : (locked ? '看解析' : '直接看答案（记为已答）');
+  pk.addEventListener('click', () => {
+    state.shownExp[q.id] = !opened;
+    if(!opened && !locked && !isMulti){
+      // 单选题直接看答案：记为答错，避免「看答案刷分」
+      state.picked[q.id] = q.ans.map(() => -1).slice(0,1);
+    }
+    save(); render();
+  });
+  foot.appendChild(pk);
+  el.appendChild(foot);
+
+  if(opened){
+    const exp = document.createElement('div');
+    exp.className = 'exp';
+    exp.innerHTML = q.exp + '<div class="ref">出处：分册 ' + q.ref + '</div>';
+    el.appendChild(exp);
+  }
+  return el;
+}
+
+function updateHud(){
+  let ok = 0, fail = 0, part = 0, done = 0, score = 0;
+  const per = {A:[0,0], B:[0,0], C:[0,0]};   // [答对, 总数]
+  BANK.forEach(q => {
+    per[q.vol][1]++;
+    const g = grade(q, state.picked[q.id]);
+    if(g.st === 'skip') return;
+    done++; score += g.pt;
+    if(g.st === 'ok'){ ok++; per[q.vol][0]++; }
+    else if(g.st === 'part'){ part++; fail++; }
+    else fail++;
+  });
+
+  document.getElementById('nDone').textContent = done;
+  document.getElementById('nOk').textContent = ok;
+  document.getElementById('nFail').textContent = fail;
+  document.getElementById('nScore').textContent = score;
+  document.getElementById('barOk').style.width = (done ? ok / BANK.length * 100 : 0) + '%';
+  document.getElementById('barFail').style.width = (done ? fail / BANK.length * 100 : 0) + '%';
+
+  const pct = Math.round(score / 116 * 100);
+  let grade_txt, advice;
+  if(pct < 50){ grade_txt = 'FAILED — 基础未成型';
+    advice = '别继续做题了。从 01 分册顺序重读，先把题库文章里的 F1（项目骨架）在容器里跑通。'; }
+  else if(pct < 65){ grade_txt = 'CHANGED — 会用但不成体系';
+    advice = '按错题的「出处」回对应分册重读，重点补 05（变量与模板）和 04（playbook）。'; }
+  else if(pct < 80){ grade_txt = 'OK — 工作够用';
+    advice = '主攻 D/E 卷（输出分析与改错），那是「能写」和「能扛事」的分水岭。'; }
+  else if(pct < 90){ grade_txt = 'OK — 可上生产';
+    advice = 'F 卷必须真机跑通，重点练幂等（连跑两次 changed=0）与持久化（reboot 后仍在）。'; }
+  else { grade_txt = 'OK — 可以报名 EX294';
+    advice = '但请确认 F 卷是在真实环境做的，且用 ansible-navigator 跑过（考试要求）。'; }
+
+  const rc = document.getElementById('recap');
+  rc.innerHTML =
+    '<h2>PLAY RECAP</h2>' +
+    '<div class="line"><span class="stars">' + '★'.repeat(28) + '</span></div>' +
+    '<div class="line"><span class="k">localhost</span> : ' +
+      '<span class="v-ok">ok=' + ok + '</span>   ' +
+      '<span class="v-warn">partial=' + part + '</span>   ' +
+      '<span class="v-fail">failed=' + fail + '</span>   ' +
+      '<span class="v-skip">skipped=' + (BANK.length - done) + '</span>   ' +
+      '<span class="k">answered=' + done + '</span></div>' +
+    '<div class="line"> </div>' +
+    '<div class="line"><span class="k">A 卷 单选</span> : ' + pad(per.A[0]) + '/' + per.A[1] + '   <span class="k">得分</span> ' + volScore('A') + '/50</div>' +
+    '<div class="line"><span class="k">B 卷 多选</span> : ' + pad(per.B[0]) + '/' + per.B[1] + '   <span class="k">得分</span> ' + volScore('B') + '/36</div>' +
+    '<div class="line"><span class="k">C 卷 判断</span> : ' + pad(per.C[0]) + '/' + per.C[1] + '   <span class="k">得分</span> ' + volScore('C') + '/30</div>' +
+    '<div class="line"> </div>' +
+    '<div class="line"><span class="k">总分</span> ' + score + '/116   <span class="k">正确率</span> ' + pct + '%   ' +
+      '<span class="' + (pct >= 80 ? 'v-ok' : pct >= 50 ? 'v-warn' : 'v-fail') + '">' + grade_txt + '</span></div>' +
+    '<div class="grade">' + advice + '</div>';
+}
+function pad(n){ return (n < 10 ? ' ' : '') + n; }
+function volScore(v){
+  let s = 0;
+  BANK.forEach(q => { if(q.vol === v) s += grade(q, state.picked[q.id]).pt; });
+  return s;
+}
+
+document.querySelectorAll('.fbtn').forEach(b => {
+  b.addEventListener('click', () => {
+    state.filter = b.dataset.f;
+    document.querySelectorAll('.fbtn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    save(); render();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  if(!confirm('清空全部作答记录，重新开始？')) return;
+  state.picked = {}; state.shownExp = {};
+  save(); render();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+load();
+document.querySelectorAll('.fbtn').forEach(x =>
+  x.setAttribute('aria-pressed', String(x.dataset.f === state.filter)));
+render();
+</script>
+</body>
+</html>
