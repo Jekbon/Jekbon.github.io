@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Ansible 五幕动画</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400..800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<style>
+[hidden]{display:none!important}
+:root{
+  /* 布局：左栏是 Ansible 自己的 TASK 输出（看完一幕亮一个 ok，底部累计成 PLAY RECAP）；
+     右栏是内嵌的深色仪表舞台；窄屏两栏堆叠。 */
+  /* 色彩：冷调纸面 + 蓝墨；舞台为深色面板；语义色直接沿用 Ansible PLAY RECAP 的 ok/changed/failed/skipped。 */
+  /* 字体：Bricolage Grotesque 做显示体，IBM Plex Sans 正文，IBM Plex Mono 承载所有终端与 YAML。 */
+  --bg:#eaeef3;
+  --surface:#ffffff;
+  --surface-2:#f5f7fa;
+  --ink:#131c26;
+  --ink-soft:#4c5d6e;
+  --ink-faint:#7d8d9c;
+  --line:#d3dbe4;
+  --line-strong:#b9c4d0;
+  --stage:#0c141d;
+  --stage-2:#141f2b;
+  --stage-line:#2a3a4a;
+  --stage-ink:#dfe8f1;
+  --stage-soft:#8fa3b6;
+  --accent:#c93a22;
+  --accent-soft:#f6dcd5;
+  --ok:#1c8a52;
+  --changed:#a97b12;
+  --failed:#c0392b;
+  --skipped:#3f7f96;
+  --on-stage-ok:#3ddc84;
+  --on-stage-changed:#f0c33c;
+  --on-stage-failed:#ff6b5a;
+  --on-stage-skip:#5ab8d6;
+  --on-stage-accent:#ff7a5c;
+  --font-display:'Bricolage Grotesque','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,sans-serif;
+  --font-body:'IBM Plex Sans','PingFang SC','Hiragino Sans GB','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  --font-mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --stage-fs:.8rem;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0b1119;
+    --surface:#121b25;
+    --surface-2:#17222e;
+    --ink:#e7eef5;
+    --ink-soft:#a5b6c5;
+    --ink-faint:#7b8c9c;
+    --line:#263441;
+    --line-strong:#35485a;
+    --stage:#060b11;
+    --stage-2:#0e1721;
+    --stage-line:#243444;
+    --stage-ink:#e2ebf4;
+    --stage-soft:#8ba0b4;
+    --accent:#ff7a5c;
+    --accent-soft:#3a2019;
+    --ok:#3ddc84;
+    --changed:#f0c33c;
+    --failed:#ff6b5a;
+    --skipped:#5ab8d6;
+    --on-stage-ok:#3ddc84;
+    --on-stage-changed:#f0c33c;
+    --on-stage-failed:#ff6b5a;
+    --on-stage-skip:#5ab8d6;
+    --on-stage-accent:#ff7a5c;
+    --stage-fs:.78rem;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0b1119;
+  --surface:#121b25;
+  --surface-2:#17222e;
+  --ink:#e7eef5;
+  --ink-soft:#a5b6c5;
+  --ink-faint:#7b8c9c;
+  --line:#263441;
+  --line-strong:#35485a;
+  --stage:#060b11;
+  --stage-2:#0e1721;
+  --stage-line:#243444;
+  --stage-ink:#e2ebf4;
+  --stage-soft:#8ba0b4;
+  --accent:#ff7a5c;
+  --accent-soft:#3a2019;
+  --ok:#3ddc84;
+  --changed:#f0c33c;
+  --failed:#ff6b5a;
+  --skipped:#5ab8d6;
+  --on-stage-ok:#3ddc84;
+  --on-stage-changed:#f0c33c;
+  --on-stage-failed:#ff6b5a;
+  --on-stage-skip:#5ab8d6;
+  --on-stage-accent:#ff7a5c;
+  --stage-fs:.78rem;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  font-size:15px;
+  line-height:1.65;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:clamp(20px,4vw,44px);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ---------- 页头 ---------- */
+.masthead{margin-bottom:clamp(18px,3vw,30px)}
+.eyebrow{
+  font-family:var(--font-mono);font-size:.7rem;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--accent);font-weight:500;margin-bottom:.5rem;
+}
+h1{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(1.9rem,5.2vw,3.1rem);line-height:1.06;letter-spacing:-.025em;
+  margin:0 0 .6rem;text-wrap:balance;
+}
+.lede{
+  margin:0;color:var(--ink-soft);max-width:62ch;font-size:clamp(.94rem,1.5vw,1.05rem);
+}
+.lede code{font-family:var(--font-mono);font-size:.88em;color:var(--accent);background:var(--accent-soft);padding:.08em .35em;border-radius:3px}
+.baseline{
+  margin-top:14px;font-family:var(--font-mono);font-size:.72rem;color:var(--ink-faint);
+  display:flex;flex-wrap:wrap;gap:4px 16px;
+}
+.baseline b{color:var(--ink-soft);font-weight:500}
+
+/* ---------- 主体两栏 ---------- */
+.layout{display:grid;grid-template-columns:minmax(200px,240px) minmax(0,1fr);gap:clamp(14px,2vw,24px);align-items:start}
+@media (max-width:860px){.layout{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- 左栏：TASK 导航 ---------- */
+.tasknav{
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:14px 12px 10px;position:sticky;top:16px;
+}
+@media (max-width:860px){.tasknav{position:static}}
+.nav-head{
+  font-family:var(--font-mono);font-size:.7rem;color:var(--ink-faint);
+  padding-bottom:8px;margin-bottom:6px;border-bottom:1px dashed var(--line);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.nav-head .star{color:var(--line-strong)}
+.taskbtn{
+  display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;
+  background:none;border:0;border-radius:7px;padding:7px 8px;cursor:pointer;
+  font-family:var(--font-mono);font-size:.76rem;line-height:1.45;color:var(--ink-soft);
+  transition:background .16s,color .16s;min-width:0;
+}
+.taskbtn:hover{background:var(--surface-2);color:var(--ink)}
+.taskbtn:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.taskbtn .idx{color:var(--ink-faint);flex:none;font-size:.7rem;padding-top:1px}
+.taskbtn .lbl{min-width:0;flex:1;font-family:var(--font-body);font-size:.83rem;font-weight:500}
+.taskbtn .dot{
+  flex:none;width:9px;height:9px;border-radius:50%;margin-top:5px;
+  border:1.5px solid var(--line-strong);background:transparent;transition:.2s;
+}
+.taskbtn[aria-current="true"]{background:var(--accent-soft);color:var(--ink)}
+.taskbtn[aria-current="true"] .idx{color:var(--accent)}
+.taskbtn.done .dot{background:var(--ok);border-color:var(--ok)}
+.taskbtn.done .lbl{color:var(--ink)}
+.recap{
+  margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);
+  font-family:var(--font-mono);font-size:.68rem;line-height:1.7;color:var(--ink-faint);
+  white-space:nowrap;overflow-x:auto;
+}
+.recap .r-ok{color:var(--ok)}.recap .r-ch{color:var(--changed)}
+.recap .r-un{color:var(--skipped)}.recap .r-fa{color:var(--failed)}
+.recap-title{font-weight:600;color:var(--ink-soft);letter-spacing:.06em}
+
+/* ---------- 右栏 ---------- */
+.panel{min-width:0}
+.scene-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:10px}
+.scene-no{font-family:var(--font-mono);font-size:.72rem;color:var(--accent);font-weight:600;letter-spacing:.1em}
+.scene-title{font-family:var(--font-display);font-weight:700;font-size:clamp(1.2rem,2.6vw,1.6rem);letter-spacing:-.015em;margin:0}
+.hook{
+  margin:0 0 12px;font-size:.9rem;color:var(--ink-soft);
+  border-left:3px solid var(--accent);padding-left:11px;
+}
+.hook b{color:var(--ink);font-weight:600}
+
+/* ---------- 舞台 ---------- */
+.stage{
+  background:var(--stage);border-radius:12px;padding:clamp(12px,2.2vw,20px);
+  color:var(--stage-ink);font-size:var(--stage-fs);position:relative;overflow:hidden;
+  border:1px solid var(--stage-line);min-height:340px;
+  display:flex;flex-direction:column;gap:14px;
+  box-shadow:0 12px 32px -18px rgba(4,10,18,.55),inset 0 1px 0 rgba(255,255,255,.04);
+}
+.stage::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 80% at 50% -10%,rgba(255,255,255,.05),transparent 60%);
+}
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px);
+  background-size:100% 3px;
+}
+.stage>*{position:relative;z-index:1}
+
+.nbox{
+  background:var(--stage-2);border:1px solid var(--stage-line);border-radius:8px;
+  padding:9px 10px;min-width:0;transition:.35s;
+}
+.nbox .nt{font-weight:600;font-size:.86em;letter-spacing:.01em}
+.nbox .ns{font-family:var(--font-mono);font-size:.76em;color:var(--stage-soft);margin-top:1px;word-break:break-all}
+.nbox.lit{border-color:var(--on-stage-accent);box-shadow:0 0 0 1px var(--on-stage-accent),0 0 22px -6px var(--on-stage-accent)}
+
+/* ===== 第一幕：Push 执行流 ===== */
+.s1grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(70px,.85fr) minmax(0,1.05fr);gap:10px;align-items:center}
+@media (max-width:520px){.s1grid{grid-template-columns:minmax(0,1fr) minmax(52px,.7fr) minmax(0,1fr);gap:6px}}
+.steps{list-style:none;margin:9px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.steps li{
+  font-family:var(--font-mono);font-size:.74em;color:var(--stage-soft);
+  padding:3px 7px;border-radius:4px;background:rgba(255,255,255,.03);
+  border-left:2px solid transparent;transition:.3s;opacity:.45;
+}
+.steps li.on{opacity:1;color:var(--stage-ink);border-left-color:var(--on-stage-accent);background:rgba(255,122,92,.12)}
+.wires{display:flex;flex-direction:column;gap:9px}
+.wire{position:relative;height:20px}
+.wire::before{
+  content:"";position:absolute;left:0;right:0;top:9px;height:0;
+  border-top:1.5px dashed var(--stage-line);transition:.3s;
+}
+.wire.on::before{border-top-color:rgba(255,122,92,.55)}
+.wire .tag{
+  position:absolute;top:-6px;left:50%;transform:translateX(-50%);
+  font-family:var(--font-mono);font-size:.6em;color:var(--stage-soft);
+  background:var(--stage);padding:0 4px;opacity:0;transition:.3s;
+}
+.wire.on .tag{opacity:1}
+.pkt{
+  position:absolute;top:2px;left:0;font-family:var(--font-mono);font-size:.6em;
+  padding:2px 6px;border-radius:3px;white-space:nowrap;opacity:0;pointer-events:none;
+}
+.pkt.out{background:var(--on-stage-accent);color:#1a0d09;font-weight:600}
+.pkt.back{background:var(--on-stage-ok);color:#04180e;font-weight:600}
+@keyframes flyOut{0%{left:0;opacity:0}12%{opacity:1}88%{opacity:1}100%{left:100%;opacity:0;transform:translateX(-100%)}}
+@keyframes flyBack{0%{left:100%;transform:translateX(-100%);opacity:0}12%{opacity:1}88%{opacity:1}100%{left:0;transform:translateX(0);opacity:0}}
+.s1.b-out .pkt.out{animation:flyOut 1.05s cubic-bezier(.5,0,.5,1) forwards}
+.s1.b-back .pkt.back{animation:flyBack 1.05s cubic-bezier(.5,0,.5,1) forwards}
+.wire[data-i="1"] .pkt{animation-delay:.16s}
+.wire[data-i="2"] .pkt{animation-delay:.32s}
+.tgts{display:flex;flex-direction:column;gap:9px}
+.tgt{position:relative}
+.tgt .inner{
+  font-family:var(--font-mono);font-size:.68em;color:var(--stage-soft);
+  margin-top:6px;padding-top:6px;border-top:1px dashed var(--stage-line);
+  opacity:.35;transition:.3s;
+}
+.tgt.run .inner{opacity:1;color:var(--on-stage-changed)}
+.tgt.run{animation:pulse 1s ease-in-out 2}
+@keyframes pulse{50%{box-shadow:0 0 0 1px var(--on-stage-changed),0 0 20px -6px var(--on-stage-changed)}}
+.badge{
+  position:absolute;top:-7px;right:-5px;font-family:var(--font-mono);font-size:.62em;
+  font-weight:600;padding:1px 6px;border-radius:9px;opacity:0;transform:scale(.6);
+  transition:.3s cubic-bezier(.34,1.56,.64,1);
+}
+.badge.show{opacity:1;transform:scale(1)}
+.badge.b-changed{background:var(--on-stage-changed);color:#1d1602}
+.badge.b-ok{background:var(--on-stage-ok);color:#04180e}
+.badge.b-failed{background:var(--on-stage-failed);color:#2a0703}
+
+/* ===== 终端条 ===== */
+.term{
+  font-family:var(--font-mono);font-size:.72em;line-height:1.75;color:var(--stage-soft);
+  background:rgba(0,0,0,.3);border:1px solid var(--stage-line);border-radius:7px;
+  padding:9px 11px;white-space:pre-wrap;word-break:break-word;min-height:2.9em;
+  transition:border-color .3s,box-shadow .3s;
+}
+.term.flash{border-color:rgba(255,122,92,.55);box-shadow:0 0 14px -6px rgba(255,122,92,.5)}
+.term b{font-weight:600}
+.term .t-ok{color:var(--on-stage-ok)}.term .t-ch{color:var(--on-stage-changed)}
+.term .t-fa{color:var(--on-stage-failed)}.term .t-sk{color:var(--on-stage-skip)}
+.term .t-ac{color:var(--on-stage-accent)}.term .t-dim{opacity:.55}
+
+/* ===== 第二幕：Handler ===== */
+.s2grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:12px;align-items:start}
+@media (max-width:560px){.s2grid{grid-template-columns:minmax(0,1fr)}}
+.tlist{display:flex;flex-direction:column;gap:7px}
+.trow{
+  background:var(--stage-2);border:1px solid var(--stage-line);border-radius:7px;
+  padding:8px 10px;display:flex;align-items:center;gap:9px;transition:.3s;opacity:.4;
+}
+.trow.on{opacity:1}
+.trow .st{
+  font-family:var(--font-mono);font-size:.68em;font-weight:600;padding:1px 6px;border-radius:4px;
+  flex:none;min-width:58px;text-align:center;background:rgba(255,255,255,.06);color:var(--stage-soft);
+}
+.trow .nm{min-width:0;flex:1;font-size:.86em;overflow-wrap:anywhere}
+.trow .nm em{font-style:normal;font-family:var(--font-mono);font-size:.86em;color:var(--stage-soft)}
+.trow.st-changed .st{background:var(--on-stage-changed);color:#1d1602}
+.trow.st-ok .st{background:var(--on-stage-ok);color:#04180e}
+.trow.st-failed .st{background:var(--on-stage-failed);color:#2a0703}
+.trow.st-skipped .st{background:var(--on-stage-skip);color:#062029}
+.flag{
+  flex:none;font-family:var(--font-mono);font-size:.64em;color:var(--on-stage-accent);
+  opacity:0;transform:translateX(-6px);transition:.3s;white-space:nowrap;
+}
+.flag.show{opacity:1;transform:none}
+.hqueue{
+  background:var(--stage-2);border:1px solid var(--stage-line);border-radius:8px;padding:10px;
+}
+.hqueue h4{margin:0 0 8px;font-size:.78em;font-family:var(--font-mono);color:var(--stage-soft);font-weight:500;letter-spacing:.04em}
+.slot{
+  font-family:var(--font-mono);font-size:.74em;padding:6px 8px;border-radius:5px;
+  border:1px dashed var(--stage-line);color:var(--stage-soft);margin-bottom:6px;
+  transition:.3s;opacity:.4;
+}
+.slot.filled{opacity:1;border-style:solid;border-color:var(--on-stage-accent);color:var(--stage-ink);background:rgba(255,122,92,.1)}
+.slot.fired{border-color:var(--on-stage-ok);color:var(--on-stage-ok);background:rgba(61,220,132,.12)}
+.slot .dedup{display:none;font-size:.9em;color:var(--on-stage-changed)}
+.s2.b-dedup .slot .dedup{display:inline}
+.mode{
+  margin-top:10px;padding:8px 9px;border-radius:6px;font-family:var(--font-mono);font-size:.72em;
+  border:1px solid var(--stage-line);color:var(--stage-soft);transition:.3s;
+}
+.mode.bad{border-color:var(--on-stage-failed);color:var(--on-stage-failed);background:rgba(255,107,90,.09)}
+.mode.good{border-color:var(--on-stage-ok);color:var(--on-stage-ok);background:rgba(61,220,132,.09)}
+.verdictbar{
+  margin-top:9px;font-size:.82em;padding:8px 10px;border-radius:6px;opacity:0;
+  transform:translateY(4px);transition:.35s;background:rgba(255,255,255,.05);
+}
+.verdictbar.show{opacity:1;transform:none}
+.verdictbar.bad{background:rgba(255,107,90,.13);color:var(--on-stage-failed)}
+.verdictbar.good{background:rgba(61,220,132,.13);color:var(--on-stage-ok)}
+
+/* ===== 第三幕：变量擂台 ===== */
+.s3top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.s3val{
+  font-family:var(--font-mono);font-size:1.5rem;font-weight:600;
+  background:var(--stage-2);border:1px solid var(--on-stage-accent);border-radius:8px;
+  padding:6px 14px;color:var(--on-stage-accent);transition:.25s;
+  font-variant-numeric:tabular-nums;
+}
+.s3val.bump{animation:bump .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bump{40%{transform:scale(1.14)}}
+.s3cap{font-family:var(--font-mono);font-size:.72rem;color:var(--stage-soft);min-width:0}
+.ladder{display:flex;flex-direction:column;gap:4px;margin-top:4px}
+.rung{
+  display:grid;grid-template-columns:38px minmax(0,1.3fr) minmax(0,.7fr) 26px;gap:9px;align-items:center;
+  background:var(--stage-2);border:1px solid var(--stage-line);border-radius:6px;
+  padding:6px 9px;opacity:.34;transition:.3s;
+}
+.rung .no{font-family:var(--font-mono);font-size:.7em;color:var(--stage-soft)}
+.rung .src{font-size:.83em;min-width:0;overflow-wrap:anywhere}
+.rung .val{font-family:var(--font-mono);font-size:.8em;color:var(--stage-soft);text-align:right;font-variant-numeric:tabular-nums}
+.rung .mk{font-family:var(--font-mono);font-size:.8em;text-align:center;color:transparent}
+.rung.on{opacity:1;border-color:var(--stage-line)}
+.rung.on .val{color:var(--stage-ink)}
+.rung.win{border-color:var(--on-stage-accent);background:rgba(255,122,92,.11);box-shadow:0 0 18px -8px var(--on-stage-accent)}
+.rung.win .val{color:var(--on-stage-accent);font-weight:600}
+.rung.win .mk{color:var(--on-stage-accent)}
+.rung.warn{border-color:var(--on-stage-changed);background:rgba(240,195,60,.1)}
+.rung.warn .mk{color:var(--on-stage-changed)}
+@media (max-width:520px){.rung{grid-template-columns:30px minmax(0,1fr) auto;gap:6px}.rung .mk{display:none}}
+
+/* ===== 第四幕：幂等 ===== */
+.s4grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:620px){.s4grid{grid-template-columns:minmax(0,1fr)}}
+.side{background:var(--stage-2);border:1px solid var(--stage-line);border-radius:8px;padding:11px;display:flex;flex-direction:column;gap:9px}
+.side.bad{border-color:rgba(255,107,90,.4)}
+.side.good{border-color:rgba(61,220,132,.4)}
+.side h4{margin:0;font-size:.78em;font-family:var(--font-mono);font-weight:600;letter-spacing:.03em}
+.side.bad h4{color:var(--on-stage-failed)}
+.side.good h4{color:var(--on-stage-ok)}
+pre.code{
+  margin:0;font-family:var(--font-mono);font-size:.72em;line-height:1.65;
+  background:rgba(0,0,0,.34);border:1px solid var(--stage-line);border-radius:6px;
+  padding:8px 9px;overflow-x:auto;color:var(--stage-ink);white-space:pre;
+}
+pre.code .c-key{color:var(--on-stage-accent)}
+pre.code .c-str{color:var(--on-stage-ok)}
+pre.code .c-com{color:var(--stage-soft);opacity:.75}
+.fileview{
+  font-family:var(--font-mono);font-size:.7em;line-height:1.6;background:rgba(0,0,0,.34);
+  border:1px solid var(--stage-line);border-radius:6px;padding:8px 9px;min-height:4.6em;
+  white-space:pre-wrap;word-break:break-word;
+}
+.fileview .dup{color:var(--on-stage-failed);font-weight:600}
+.fileview .fine{color:var(--on-stage-ok)}
+.fileview .ph{color:var(--stage-soft);opacity:.6}
+.runpill{
+  font-family:var(--font-mono);font-size:.7em;padding:2px 8px;border-radius:10px;
+  border:1px solid var(--stage-line);color:var(--stage-soft);align-self:flex-start;transition:.3s;
+}
+.runpill.hot{border-color:var(--on-stage-changed);color:var(--on-stage-changed);background:rgba(240,195,60,.1)}
+
+/* ===== 第五幕：include vs import ===== */
+.s5grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:620px){.s5grid{grid-template-columns:minmax(0,1fr)}}
+.phase{
+  font-family:var(--font-mono);font-size:.68em;color:var(--stage-soft);
+  border-bottom:1px dashed var(--stage-line);padding-bottom:5px;margin-bottom:7px;
+  letter-spacing:.05em;transition:.3s;
+}
+.phase.on{color:var(--on-stage-accent);border-bottom-color:rgba(255,122,92,.4)}
+.subtask{
+  font-family:var(--font-mono);font-size:.74em;padding:5px 8px;border-radius:5px;
+  background:rgba(255,255,255,.04);border:1px solid var(--stage-line);
+  margin-bottom:5px;display:flex;gap:7px;align-items:center;transition:.35s;opacity:0;
+  transform:translateY(-4px);
+}
+.subtask.show{opacity:1;transform:none}
+.subtask .tg{font-size:.82em;color:var(--stage-soft);margin-left:auto;white-space:nowrap}
+.subtask.tagged .tg{color:var(--on-stage-ok)}
+.subtask.untagged .tg{color:var(--on-stage-failed)}
+.subtask.skipped{opacity:.35;text-decoration:line-through}
+.head-line{
+  font-family:var(--font-mono);font-size:.76em;padding:6px 8px;border-radius:5px;
+  background:rgba(255,122,92,.12);border:1px solid rgba(255,122,92,.4);margin-bottom:6px;
+  color:var(--stage-ink);transition:.3s;
+}
+.head-line.dim{opacity:.4}
+
+/* ---------- 解说 ---------- */
+.narr{
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;
+  padding:13px 15px;margin-top:12px;min-height:104px;
+  transition:border-color .3s,box-shadow .3s;
+}
+.narr.flash{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.narr-step{font-family:var(--font-mono);font-size:.68rem;color:var(--ink-faint);letter-spacing:.1em;margin-bottom:5px}
+.narr-text{margin:0;font-size:.96rem;line-height:1.6;color:var(--ink);min-width:0;overflow-wrap:anywhere}
+.narr-note{
+  margin:9px 0 0;padding:9px 11px;border-radius:7px;background:var(--surface-2);
+  border-left:3px solid var(--changed);font-size:.85rem;color:var(--ink-soft);line-height:1.6;
+}
+.narr-note b{color:var(--ink);font-weight:600}
+.narr-note code,.narr-text code{font-family:var(--font-mono);font-size:.88em;background:var(--surface-2);padding:.1em .35em;border-radius:3px;color:var(--accent)}
+.narr-note{min-width:0;overflow-wrap:anywhere}
+
+/* ---------- 控制条 ---------- */
+.controls{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px;
+  background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px 12px;
+  position:sticky;bottom:0;z-index:30;
+  box-shadow:0 -6px 18px -14px rgba(10,18,28,.4);
+}
+@media (max-width:860px){
+  .controls{
+    margin-inline:calc(-1 * max(16px,env(safe-area-inset-left,0px)));
+    width:auto;
+    padding-inline:max(12px,env(safe-area-inset-left,0px));
+    border-radius:10px 10px 0 0;
+    padding-bottom:max(10px,env(safe-area-inset-bottom,0px));
+  }
+}
+.btn{
+  font-family:var(--font-body);font-size:.82rem;font-weight:500;
+  background:var(--surface-2);color:var(--ink);border:1px solid var(--line-strong);
+  border-radius:7px;padding:6px 13px;cursor:pointer;transition:.15s;
+  display:inline-flex;align-items:center;gap:6px;
+}
+.btn:hover{background:var(--bg);border-color:var(--ink-faint)}
+.btn:active{transform:translateY(1px)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent);font-weight:600}
+.btn .k{font-family:var(--font-mono);font-size:.72em;opacity:.6}
+.spacer{flex:1 1 auto;min-width:4px}
+.progwrap{flex:1 1 160px;min-width:120px;display:flex;align-items:center;gap:9px}
+.prog{flex:1;height:5px;background:var(--line);border-radius:3px;overflow:hidden;min-width:60px}
+.prog i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;transition:width .2s linear}
+.proglbl{font-family:var(--font-mono);font-size:.7rem;color:var(--ink-faint);white-space:nowrap;font-variant-numeric:tabular-nums}
+.speedgrp{display:flex;gap:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:7px;padding:2px}
+.speedgrp button{
+  font-family:var(--font-mono);font-size:.72rem;background:none;border:0;border-radius:5px;
+  padding:3px 8px;cursor:pointer;color:var(--ink-soft);transition:.15s;
+}
+.speedgrp button:hover{color:var(--ink)}
+.speedgrp button[aria-pressed="true"]{background:var(--surface);color:var(--accent);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.speedgrp button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+/* ---------- 速记卡 ---------- */
+.cheats{margin-top:clamp(26px,4vw,44px)}
+.cheats h2{
+  font-family:var(--font-display);font-weight:700;font-size:clamp(1.15rem,2.4vw,1.5rem);
+  margin:0 0 4px;letter-spacing:-.01em;
+}
+.cheats .sub{margin:0 0 16px;color:var(--ink-soft);font-size:.9rem}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,268px),1fr));gap:11px}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:9px;padding:13px 14px;
+  display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+.card .ct{
+  font-family:var(--font-mono);font-size:.66rem;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);font-weight:600;
+}
+.card h3{margin:0;font-family:var(--font-display);font-size:1rem;font-weight:700;letter-spacing:-.01em}
+.card p{margin:0;font-size:.855rem;color:var(--ink-soft);line-height:1.62;min-width:0;overflow-wrap:anywhere}
+.card code{font-family:var(--font-mono);font-size:.87em;background:var(--surface-2);padding:.08em .32em;border-radius:3px;color:var(--ink)}
+.card .trap{
+  margin:2px 0 0;padding-top:8px;border-top:1px dashed var(--line);
+  font-size:.8rem;color:var(--ink-soft);
+}
+.card .trap b{color:var(--failed);font-weight:600}
+
+footer{
+  margin-top:clamp(24px,4vw,38px);padding-top:16px;border-top:1px solid var(--line);
+  font-size:.82rem;color:var(--ink-faint);display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;
+}
+footer code{font-family:var(--font-mono);font-size:.92em;color:var(--ink-soft)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">五幕动画 · 配合 ansible 知识体系全集</div>
+  <h1>Ansible 的五件反直觉事</h1>
+  <p class="lede">
+    模块在被控端跑、插件在控制端跑；handler 拖到 play 末尾才执行，失败了默认还<b>不执行</b>；
+    <code>role vars</code> 压过 <code>play vars</code>；<code>shell</code> 永远 changed；
+    <code>include</code> 是动态的、<code>import</code> 是静态的。看一遍比背十遍管用。
+  </p>
+  <div class="baseline">
+    <span><b>版本基线</b> ansible-core 2.22</span>
+    <span><b>快照</b> 2026-11-27</span>
+    <span><b>配套文档</b> ansible/README.md 起 11 册</span>
+  </div>
+</header>
+
+<div class="layout">
+
+  <nav class="tasknav" aria-label="场景列表">
+    <div class="nav-head">PLAY [Ansible 五幕] <span class="star">*****</span></div>
+    <div id="navlist"></div>
+    <div class="recap">
+      <div class="recap-title">PLAY RECAP</div>
+      <div id="recapline">viewer : <span class="r-ok">ok=0</span> <span class="r-ch">changed=0</span> <span class="r-un">unwatched=5</span> <span class="r-fa">failed=0</span></div>
+    </div>
+  </nav>
+
+  <main class="panel">
+    <div class="scene-head">
+      <span class="scene-no" id="sceneNo">TASK 1/5</span>
+      <h2 class="scene-title" id="sceneTitle">Push 执行流</h2>
+    </div>
+    <p class="hook" id="sceneHook"></p>
+
+    <!-- ============ 舞台 ============ -->
+    <div class="stage" id="stage">
+
+      <!-- 第一幕 -->
+      <section class="sc s1" data-sc="0" hidden>
+        <div class="s1grid">
+          <div class="nbox ctl">
+            <div class="nt">控制节点</div>
+            <div class="ns">ansible-playbook site.yml</div>
+            <ul class="steps">
+              <li data-k="cfg">读 ansible.cfg</li>
+              <li data-k="inv">加载 inventory</li>
+              <li data-k="facts">收集 facts</li>
+              <li data-k="fork">forks=5 并发调度</li>
+              <li data-k="pack">打包 AnsiballZ</li>
+              <li data-k="parse">解析 JSON 返回</li>
+            </ul>
+          </div>
+          <div class="wires">
+            <div class="wire" data-i="0"><span class="tag">ssh</span><i class="pkt out">AnsiballZ</i><i class="pkt back">JSON</i></div>
+            <div class="wire" data-i="1"><span class="tag">ssh</span><i class="pkt out">AnsiballZ</i><i class="pkt back">JSON</i></div>
+            <div class="wire" data-i="2"><span class="tag">ssh</span><i class="pkt out">AnsiballZ</i><i class="pkt back">JSON</i></div>
+          </div>
+          <div class="tgts">
+            <div class="nbox tgt" data-i="0"><div class="nt">node1</div><div class="ns">10.0.0.11</div><div class="inner">~/.ansible/tmp</div><span class="badge"></span></div>
+            <div class="nbox tgt" data-i="1"><div class="nt">node2</div><div class="ns">10.0.0.12</div><div class="inner">~/.ansible/tmp</div><span class="badge"></span></div>
+            <div class="nbox tgt" data-i="2"><div class="nt">node3</div><div class="ns">10.0.0.13</div><div class="inner">~/.ansible/tmp</div><span class="badge"></span></div>
+          </div>
+        </div>
+        <div class="term" id="term1"></div>
+      </section>
+
+      <!-- 第二幕 -->
+      <section class="sc s2" data-sc="1" hidden>
+        <div class="s2grid">
+          <div class="tlist">
+            <div class="trow" data-r="1"><span class="st">-</span><span class="nm">template nginx.conf <em>→ notify</em></span><span class="flag">🚩 notify</span></div>
+            <div class="trow" data-r="2"><span class="st">-</span><span class="nm">copy sites/default.conf <em>→ notify</em></span><span class="flag">🚩 notify</span></div>
+            <div class="trow" data-r="3"><span class="st">-</span><span class="nm">command nginx -t <em>(只读)</em></span><span class="flag"></span></div>
+            <div class="trow" data-r="4"><span class="st">-</span><span class="nm">command /opt/might_fail.sh</span><span class="flag"></span></div>
+          </div>
+          <div>
+            <div class="hqueue">
+              <h4>HANDLERS（待执行队列）</h4>
+              <div class="slot" data-s="1">restart nginx <span class="dedup">← 已去重</span></div>
+              <div class="slot" data-s="2" style="opacity:.22">（空）</div>
+            </div>
+            <div class="mode" id="modeBox">force_handlers: <b>false</b>（默认值）</div>
+            <div class="verdictbar" id="verdict2"></div>
+          </div>
+        </div>
+        <div class="term" id="term2"></div>
+      </section>
+
+      <!-- 第三幕 -->
+      <section class="sc s3" data-sc="2" hidden>
+        <div class="s3top">
+          <div class="s3val" id="s3val">未定义</div>
+          <div class="s3cap">nginx_port 当前生效值<br>（同名变量，22 级优先级依次覆盖）</div>
+        </div>
+        <div class="ladder" id="ladder"></div>
+      </section>
+
+      <!-- 第四幕 -->
+      <section class="sc s4" data-sc="3" hidden>
+        <div class="s4grid">
+          <div class="side bad">
+            <h4>❌ shell 写法</h4>
+            <pre class="code"><span class="c-com"># 想加一行内核参数</span>
+- <span class="c-key">shell</span>: |
+    echo 'net.ipv4.ip_forward=1' \
+      &gt;&gt; /etc/sysctl.conf</pre>
+            <div class="runpill" id="pillL">未运行</div>
+            <div class="fileview" id="fileL"><span class="ph">/etc/sysctl.conf 内容：</span>
+<span class="ph">（空）</span></div>
+          </div>
+          <div class="side good">
+            <h4>✅ 模块写法</h4>
+            <pre class="code"><span class="c-com"># 模块自带状态检测</span>
+- <span class="c-key">ansible.posix.sysctl</span>:
+    <span class="c-key">name</span>: net.ipv4.ip_forward
+    <span class="c-key">value</span>: <span class="c-str">"1"</span>
+    <span class="c-key">sysctl_set</span>: <span class="c-key">yes</span>
+    <span class="c-key">sysctl_file</span>: /etc/sysctl.d/99-k8s.conf</pre>
+            <div class="runpill" id="pillR">未运行</div>
+            <div class="fileview" id="fileR"><span class="ph">/etc/sysctl.d/99-k8s.conf 内容：</span>
+<span class="ph">（空）</span></div>
+          </div>
+        </div>
+        <div class="term" id="term4"></div>
+      </section>
+
+      <!-- 第五幕 -->
+      <section class="sc s5" data-sc="4" hidden>
+        <div class="s5grid">
+          <div class="side">
+            <h4 style="color:var(--on-stage-skip)">import_tasks（静态）</h4>
+            <div class="phase" id="phL">阶段：playbook 加载期</div>
+            <div class="head-line">- import_tasks: tasks/web.yml</div>
+            <div class="subtask" data-l="1"><span>└ install_nginx.yml</span><span class="tg"></span></div>
+            <div class="subtask" data-l="2"><span>└ write_config.yml</span><span class="tg"></span></div>
+            <div class="subtask" data-l="3"><span>└ start_service.yml</span><span class="tg"></span></div>
+          </div>
+          <div class="side">
+            <h4 style="color:var(--on-stage-accent)">include_tasks（动态）</h4>
+            <div class="phase" id="phR">阶段：playbook 加载期</div>
+            <div class="head-line" id="headR">- include_tasks: tasks/{{ item }}.yml</div>
+            <div class="subtask" data-r="1"><span>└ （运行时才知道）</span><span class="tg"></span></div>
+            <div class="subtask" data-r="2"><span>└ （运行时才知道）</span><span class="tg"></span></div>
+            <div class="subtask" data-r="3"><span>└ （运行时才知道）</span><span class="tg"></span></div>
+          </div>
+        </div>
+        <div class="term" id="term5"></div>
+      </section>
+
+    </div>
+
+    <!-- ============ 解说 ============ -->
+    <div class="narr">
+      <div class="narr-step" id="narrStep">第 1 / 7 步</div>
+      <p class="narr-text" id="narrText">准备开始</p>
+      <p class="narr-note" id="narrNote" hidden></p>
+    </div>
+
+    <!-- ============ 控制 ============ -->
+    <div class="controls">
+      <button class="btn primary" id="btnPlay" aria-label="播放或暂停"><span id="playIco">▶</span> <span id="playLbl">播放</span> <span class="k">space</span></button>
+      <button class="btn" id="btnPrev">‹ 上一步 <span class="k">←</span></button>
+      <button class="btn" id="btnNext">下一步 › <span class="k">→</span></button>
+      <button class="btn" id="btnRestart">↺ 重播本幕 <span class="k">R</span></button>
+      <button class="btn" id="btnAuto" aria-pressed="true">连播五幕</button>
+      <div class="progwrap">
+        <div class="prog"><i id="progBar"></i></div>
+        <span class="proglbl" id="progLbl">0%</span>
+      </div>
+      <div class="speedgrp" role="group" aria-label="播放速度">
+        <button data-sp="0.6">0.6×</button>
+        <button data-sp="1" aria-pressed="true">1×</button>
+        <button data-sp="1.6">1.6×</button>
+        <button data-sp="2.4">2.4×</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ============ 速记卡 ============ -->
+<section class="cheats">
+  <h2>五句话带走</h2>
+  <p class="sub">动画看完再扫一遍这五条，就记住了。每条都对应上面的一幕。</p>
+  <div class="cards">
+    <article class="card">
+      <span class="ct">第一幕 · 执行模型</span>
+      <h3>模块去远端，插件留本地</h3>
+      <p>模块被打包成 <code>AnsiballZ_&lt;模块&gt;.py</code> 推到远端 <code>~/.ansible/tmp</code> 执行，返回 JSON；其余 18 类插件全在控制节点跑。</p>
+      <p class="trap"><b>坑：</b><code>lookup('file','/etc/x')</code> 读的是<b>控制节点</b>的文件，不是被控端的。</p>
+    </article>
+    <article class="card">
+      <span class="ct">第二幕 · Handler</span>
+      <h3>拖到 play 末尾，失败了还不跑</h3>
+      <p>handler 只在任务 <code>changed</code> 时触发，且默认等到 play 所有任务跑完才执行。同名 handler 后者静默覆盖前者。</p>
+      <p class="trap"><b>坑：</b><code>force_handlers</code> 默认 <b>False</b> — 后续任务一失败，配置已下发但服务没重启，留下不一致状态。</p>
+    </article>
+    <article class="card">
+      <span class="ct">第三幕 · 变量</span>
+      <h3>role vars 压过 play vars</h3>
+      <p>22 级优先级里 <code>role vars</code> 是第 15 级，<code>play vars</code> 只有第 12 级。想覆盖角色变量，只能用 role 参数（20 级）或 <code>-e</code>（22 级）。</p>
+      <p class="trap"><b>坑：</b><code>-e</code> 永远赢，用了之后角色里所有 <code>default()</code> 全部失效。</p>
+    </article>
+    <article class="card">
+      <span class="ct">第四幕 · 幂等</span>
+      <h3>跑第二次必须 changed=0</h3>
+      <p>幂等的判据是：同一 playbook 重复执行，系统状态不变且报告零变更。<code>command</code>/<code>shell</code> 无法感知状态，天然不幂等。</p>
+      <p class="trap"><b>坑：</b>必须用 shell 时，靠 <code>creates:</code> / <code>removes:</code> / <code>changed_when: false</code> 补护栏。</p>
+    </article>
+    <article class="card">
+      <span class="ct">第五幕 · include/import</span>
+      <h3>静态可精确定位，动态可循环</h3>
+      <p><code>import_*</code> 在加载期就展开，所以 <code>--tags</code>、<code>--start-at-task</code>、<code>--list-tasks</code> 能穿透到子任务；<code>include_*</code> 运行到那一行才加载，能循环、文件名能带变量。</p>
+      <p class="trap"><b>坑：</b><code>include_tasks</code> 的 tags <b>不会</b>继承到子任务，必须写 <code>apply: {tags: [...]}</code>。</p>
+    </article>
+    <article class="card">
+      <span class="ct">版本敏感 · 2.19+</span>
+      <h3>模板引擎被重写过</h3>
+      <p>2.19 起 Jinja2 native 模式强制启用：条件必须返回布尔，<code>range()</code> 要 <code>| list</code>，<code>None</code> 不再变空串，模板套模板被移除。</p>
+      <p class="trap"><b>坑：</b>2024 年前的教程在这部分全部过时。升级前先读 core 2.19 → 2.22 四份 porting guide。</p>
+    </article>
+  </div>
+</section>
+
+<footer>
+  <span>配套纸质版：<code>/Users/wangbin/devops/k8s考试题/ansible/</code> 共 11 册</span>
+  <span>快捷键 <code>space</code> 播放 · <code>←→</code> 步进 · <code>R</code> 重播 · <code>1-5</code> 跳幕</span>
+</footer>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ================= 剧本数据 ================= */
+var SCENES = [
+{
+  title:'Push 执行流',
+  hook:'一个 task 背后发生的 11 步。<b>记住这条分界线：模块在被控端跑，插件在控制端跑。</b>',
+  beats:[
+    {d:2000, add:['f-cfg'], term:'<span class="t-dim">$ ansible-playbook site.yml -vv</span>',
+     text:'第 1 步：按四级顺序找 ansible.cfg，先找到先用，不合并。',
+     note:'查找顺序：<code>$ANSIBLE_CONFIG</code> → <code>./ansible.cfg</code>（执行命令时的 cwd，不是 playbook 所在目录）→ <code>~/.ansible.cfg</code> → <code>/etc/ansible/ansible.cfg</code>。用 <code>ansible-config dump --only-changed</code> 查真相。'},
+    {d:2000, add:['f-inv'], term:'<span class="t-dim">解析 inventory → 得到 hosts + 变量</span>',
+     text:'第 2 步：加载 inventory，把主机、分组、变量合并成一张内存表。',
+     note:'变量文件有两个位置：inventory 目录下和 playbook 同级目录下，<b>playbook 同级的优先级更高</b>。这是最常踩的坑。'},
+    {d:2200, add:['f-facts'], term:'TASK [Gathering Facts] <span class="t-ac">*****</span>\n<span class="t-ok">ok: [node1]</span> <span class="t-ok">ok: [node2]</span> <span class="t-ok">ok: [node3]</span>',
+     text:'第 3 步：gather_facts 为真时，先跑一次 setup 收集 facts。',
+     note:'不需要 facts 就写 <code>gather_facts: false</code>，每台能省 1–5 秒。要用缓存必须 <code>gathering = smart</code> —— <code>implicit</code>（默认）配 fact_caching 是不生效的。'},
+    {d:2000, add:['f-fork'], term:'<span class="t-dim">forks=5 → 并发调度到 3 台主机</span>',
+     text:'第 4 步：按 strategy（linear/free）和 forks 并发调度。forks 默认只有 5。',
+     note:'每个 fork 是一个 worker 进程，约 30–60MB 内存。大规模场景把 forks 调到 20–100，但受限于控制节点资源和目标端 sshd 的 MaxStartups。'},
+    {d:2400, add:['f-pack','b-out'], term:'TASK [下发配置] <span class="t-ac">*****</span>\n<span class="t-dim">&lt;10.0.0.11&gt; EXEC ssh ... AnsiballZ_copy.py</span>',
+     text:'第 5 步：模块代码 + 参数打包成 AnsiballZ_copy.py，经 SSH 推到远端 ~/.ansible/tmp。',
+     note:'开了 <code>pipelining = True</code> 就不落地临时文件，改走 stdin，每个任务少一次 SSH 往返 —— 但必须在 sudoers 里关掉 <code>requiretty</code>。'},
+    {d:2400, add:['f-run'], term:'<span class="t-dim">远端 Python 执行：比对「当前状态」vs「期望状态」</span>',
+     text:'第 6 步：远端 Python 解释器执行模块。幂等性由模块自己实现，不是引擎保证的。',
+     note:'<code>command</code>/<code>shell</code> 无法感知状态，所以永远返回 changed=true。这就是第四幕要讲的事。'},
+    {d:2400, add:['f-back'], term:'<span class="t-dim">解析 JSON 返回值 → changed / failed / skipped</span>',
+     text:'第 7 步：模块把 JSON 写到 stdout，控制端解析成结构化结果。',
+     note:'远端 shell 如果往 stdout 打 banner/MOTD，会污染这段 JSON，报莫名其妙的 MODULE FAILURE。'},
+    {d:2600, add:['f-parse','f-badge'], term:'<span class="t-ch">changed: [node1]</span> <span class="t-ok">ok: [node2]</span> <span class="t-fa">failed: [node3]</span>\n\nPLAY RECAP <span class="t-ac">*****</span>\nnode1 : <span class="t-ok">ok=2</span> <span class="t-ch">changed=1</span> <span class="t-un">unreachable=0</span> <span class="t-fa">failed=0</span>\nnode3 : <span class="t-ok">ok=1</span> <span class="t-ch">changed=0</span> <span class="t-un">unreachable=0</span> <span class="t-fa">failed=1</span>',
+     text:'第 8 步：register 存变量、notify 触发 handler、callback 打印，最后汇总 PLAY RECAP。',
+     note:'默认 <code>max_fail_percentage = 0</code>：任一台失败整个 play 中止（不是「其他机器继续跑」）。想让别的机器继续，用 <code>ignore_errors</code> 或调高百分比。'}
+  ]
+},
+{
+  title:'Handler 什么时候才跑',
+  hook:'配置改了，服务却没重启 —— 十次有八次是 <b>force_handlers 默认 False</b> 害的。',
+  beats:[
+    {d:2200, add:['f-t1'], term:'TASK [下发 nginx 配置] <span class="t-ac">*****</span>\n<span class="t-ch">changed: [node1]</span>',
+     text:'任务 ① template 改了配置文件，报告 changed。',
+     note:'handler 只认 <code>changed=true</code>。任务报 ok 或 skipped 都不会触发。所以 <code>changed_when</code> 写错会连带 handler 不执行。'},
+    {d:2200, add:['f-n1','f-q1'], term:'<span class="t-dim">notify: restart nginx → 令牌入队，但【不执行】</span>',
+     text:'任务 ② notify 把「restart nginx」放进待执行队列。注意：现在还不跑。',
+     note:'handler 默认等到 <b>play 的所有任务跑完</b> 才执行。需要立刻生效就在后面插一个 <code>meta: flush_handlers</code>。'},
+    {d:2400, add:['f-t2','f-n2','f-dedup'], term:'TASK [下发站点配置] <span class="t-ac">*****</span>\n<span class="t-ch">changed: [node1]</span>\n<span class="t-dim">notify: restart nginx → 队列里已存在，去重</span>',
+     text:'任务 ③ 又 notify 了同一个 handler —— 队列里仍然只有一个，去重了。',
+     note:'反过来说：<b>同名 handler 后者会静默覆盖前者</b>，不报错。role 多了很容易撞名，建议加前缀。'},
+    {d:2000, add:['f-t3'], term:'TASK [校验配置] <span class="t-ac">*****</span>\n<span class="t-ok">ok: [node1]</span>',
+     text:'任务 ④ 是只读校验，报 ok，不触发任何 handler。',
+     note:'只读命令记得写 <code>changed_when: false</code>，否则每次运行都误报 changed，还会顺带触发 handler。'},
+    {d:2400, add:['f-t4'], term:'TASK [执行迁移脚本] <span class="t-ac">*****</span>\n<span class="t-fa">fatal: [node1]: FAILED! =&gt; rc=1</span>\n<span class="t-fa">play 中止</span>',
+     text:'任务 ⑤ 失败了，play 立刻中止。此刻队列里还躺着一个没执行的 handler。',
+     note:'这就是危险时刻：nginx.conf 已经写进磁盘了，但 nginx 进程还在用旧配置跑。'},
+    {d:2800, add:['f-bad'], term:'<span class="t-fa">force_handlers=false（默认）→ handler 被丢弃</span>\n<span class="t-fa">⚠ 磁盘上是新配置，内存里是旧配置</span>',
+     text:'默认行为：play 失败后 handler 不执行。配置文件已下发，服务却没重启。',
+     note:'这个不一致状态比直接失败更难查 —— 重跑一次「成功」了，你以为没事，其实上次改动根本没生效。'},
+    {d:2800, add:['f-good'], term:'<span class="t-ok">force_handlers=true → handler 仍然执行</span>\n<span class="t-ok">✔ nginx 已按新配置重启，状态一致</span>',
+     text:'开启 force_handlers 后：即使后续任务失败，已 notify 的 handler 仍会执行，状态保持一致。',
+     note:'三种开法：play 里写 <code>force_handlers: true</code>、ansible.cfg 里 <code>force_handlers = True</code>、命令行 <code>--force-handlers</code>。<b>默认值是 False，必须显式开。</b>'}
+  ]
+},
+{
+  title:'变量优先级擂台',
+  hook:'同名变量 <code>nginx_port</code> 在七个地方都被定义了。<b>谁赢？</b>',
+  ladder:[
+    {no:'2',  src:'role defaults',             val:'80',   k:'f-l1'},
+    {no:'6',  src:'inventory group_vars/web',  val:'8080', k:'f-l2'},
+    {no:'12', src:'play vars',                 val:'9000', k:'f-l3'},
+    {no:'15', src:'role vars  ← 反直觉',        val:'80',   k:'f-l4', warn:true},
+    {no:'19', src:'set_fact / register',       val:'8888', k:'f-l5'},
+    {no:'20', src:'role 参数（roles: vars:）',   val:'8081', k:'f-l6'},
+    {no:'22', src:'extra vars（-e）',           val:'9999', k:'f-l7', win:true}
+  ],
+  beats:[
+    {d:2000, add:['f-l1'], val:'80',
+     text:'第 2 级 role defaults = 80。这是全场优先级最低的，天生就是拿来被覆盖的。',
+     note:'所以角色里「可被环境覆盖的参数」放 <code>defaults/main.yml</code>，「角色内部固定值」放 <code>vars/main.yml</code>。'},
+    {d:2000, add:['f-l2'], val:'8080',
+     text:'第 6 级 inventory group_vars = 8080，压过 defaults。',
+     note:'主机变量（host_vars，第 9/10 级）比组变量高。想给单机开特例就写 host_vars。'},
+    {d:2200, add:['f-l3'], val:'9000',
+     text:'第 12 级 play vars = 9000，压过清单变量。到这里都还符合直觉。',
+     note:'第 11 级是 host facts，所以 play vars 也能覆盖 facts 注入的变量。'},
+    {d:2800, add:['f-l4'], val:'80',
+     text:'⚠ 第 15 级 role vars = 80，把 play vars 的 9000 又压回去了！',
+     note:'这是最反直觉的一条：<b>role vars（15）高于 play vars（12）</b>。想从 play 覆盖角色变量，改 play vars 是没用的 —— 必须用 role 参数（20 级）或 <code>-e</code>（22 级）。'},
+    {d:2200, add:['f-l5'], val:'8888',
+     text:'第 19 级 set_fact / register = 8888，压过 role vars。',
+     note:'set_fact 是主机级作用域，会「粘住」到该主机后续所有 play。跨 play 传值靠 <code>hostvars[主机名]</code> 读。'},
+    {d:2200, add:['f-l6'], val:'8081',
+     text:'第 20 级 role 参数 = 8081。这才是从外部覆盖角色变量的正确姿势。',
+     note:'写法：<code>roles: [{role: nginx, vars: {nginx_port: 8081}}]</code>。'},
+    {d:2600, add:['f-l7'], val:'9999',
+     text:'第 22 级 extra vars = 9999。永远赢，没有任何东西能覆盖它。',
+     note:'<b>慎用 -e</b>：一旦用了，角色里所有 <code>default()</code> 兜底全部失效，调试时会一脸茫然。'},
+    {d:2600, add:['f-verdict'], val:'9999',
+     text:'结论：完整链条是 defaults(2) → group_vars(6) → play vars(12) → role vars(15) → set_fact(19) → role 参数(20) → extra vars(22)。',
+     note:'官方建议：<b>一个变量只在一处定义</b>。多个组定义同名变量时，「最后加载的赢」，而加载顺序并不保证稳定。'}
+  ]
+},
+{
+  title:'幂等性：跑第二次的样子',
+  hook:'同一份需求，两种写法。连跑三次，看 <b>changed</b> 和文件内容的差别。',
+  beats:[
+    {d:2200, add:[], term:'<span class="t-dim">需求：让 net.ipv4.ip_forward=1 生效且持久</span>',
+     text:'需求很简单：加一行内核参数。左边用 shell 追加，右边用 sysctl 模块。',
+     note:'判断幂等的三连问：① 连跑两次，第二次 changed 是不是 0？② 中途 Ctrl+C 再跑能不能恢复？③ <code>--check --diff</code> 是不是只显示真正要改的部分？'},
+    {d:2400, add:['f-r1'], term:'<span class="t-ac">—— 第 1 次运行 ——</span>\n<span class="t-ch">changed: [node1]</span>  <span class="t-ch">changed: [node1]</span>\n<span class="t-dim">两边都改了，看起来一样</span>',
+     text:'第 1 次运行：两边都报 changed=1。此刻还看不出区别。',
+     note:'第一次运行永远看不出幂等性问题 —— 这也是为什么很多人直到线上重复执行才踩坑。'},
+    {d:2600, add:['f-r2'], term:'<span class="t-ac">—— 第 2 次运行 ——</span>\n左边：<span class="t-ch">changed: [node1]</span> <span class="t-fa">← 又追加了一行！</span>\n右边：<span class="t-ok">ok: [node1]</span> <span class="t-ok">changed=0</span> <span class="t-dim">← 检测到已存在</span>',
+     text:'第 2 次运行：左边又追加了一行重复配置，右边检测到已存在，changed=0。',
+     note:'shell 每次都在 <code>&gt;&gt;</code> 追加。sysctl 模块会先读文件、比对期望值，一致就什么都不做。'},
+    {d:2600, add:['f-r3'], term:'<span class="t-ac">—— 第 3 次运行 ——</span>\n左边：<span class="t-fa">/etc/sysctl.conf 里已有 3 行重复</span>\n右边：<span class="t-ok">changed=0</span> <span class="t-dim">仍然干净</span>',
+     text:'第 3 次运行：左边文件里堆了三行重复配置，右边依然零变更。',
+     note:'重复的 sysctl 行会让后续 <code>lineinfile</code>/<code>replace</code> 行为不可预测，也让配置审计变成噩梦。'},
+    {d:2400, add:['f-rule1'], term:'<span class="t-fa">✗ shell: echo ... &gt;&gt; /etc/sysctl.conf</span>\n<span class="t-ok">✓ ansible.posix.sysctl: {name: ..., sysctl_set: yes}</span>',
+     text:'规则一：能用专用模块就别用 command/shell，模块自带状态检测。',
+     note:'2.10 起 <code>mount</code>/<code>sysctl</code>/<code>selinux</code>/<code>authorized_key</code>/<code>firewalld</code>/<code>synchronize</code> 都迁到了 <code>ansible.posix</code>，新代码要写全限定名。'},
+    {d:2400, add:['f-rule2'], term:'<span class="t-ok">args: {creates: /var/lib/app.done}</span>\n<span class="t-ok">changed_when: false</span>',
+     text:'规则二：非要用 shell 时，靠 creates / removes / changed_when: false 补护栏。',
+     note:'只读命令一律 <code>changed_when: false</code>；有副作用的用 <code>creates:</code> 打标记文件。数据库迁移这类一次性操作，标记文件要带版本号。'},
+    {d:2600, add:['f-rule3'], term:'<span class="t-ok">✓ template + notify handler</span>  <span class="t-fa">✗ copy 完就 shell restart</span>',
+     text:'规则三：配置变更走 template + notify handler，别「改完就重启」。',
+     note:'handler 只在真变了的时候才跑，天然幂等。CI 里最省事的回归测试就是：连跑两次，第二次必须 changed=0。'}
+  ]
+},
+{
+  title:'include vs import',
+  hook:'一个是加载期就铺开的静态展开，一个是运行到那一行才现取的动态加载。<b>差别在 tags 和循环上。</b>',
+  beats:[
+    {d:2400, add:['f-load'], term:'<span class="t-dim">ansible-playbook site.yml --syntax-check</span>\n<span class="t-dim">← 此刻 import 已经展开完毕</span>',
+     text:'加载期：import_tasks 立刻把子文件展开成三个真实任务；include_tasks 这时还只是一行。',
+     note:'所以 <code>--list-tasks</code> 能看见 import 的子任务，看不见 include 的子任务。'},
+    {d:2200, add:['f-dyn'], term:'<span class="t-dim">include_tasks: tasks/{{ item }}.yml</span>\n<span class="t-dim">← 文件名可以带变量，import 不行</span>',
+     text:'include 的文件名可以用变量，还能配 loop；import_tasks 不能循环。',
+     note:'需要「按发行版选文件」「循环包含多个片段」时只能用 include。'},
+    {d:2600, add:['f-tags','f-tagL'], term:'<span class="t-dim">$ ansible-playbook site.yml --tags config</span>',
+     text:'现在给 include_tasks 打上 tags: [config]，然后只跑 --tags config。',
+     note:'注意看右边：子任务身上<b>没有</b> tag。'},
+    {d:2800, add:['f-skipR'], term:'<span class="t-sk">skipping: [node1] =&gt; (include_tasks)</span>\n<span class="t-fa">⚠ 三个子任务全部没执行</span>',
+     text:'结果：include 的子任务因为没继承到 tag，被 --tags config 整体跳过。',
+     note:'这是 include 最常见的翻车现场 —— 任务明明写了，跑起来发现啥也没干，还不报错。'},
+    {d:2600, add:['f-apply'], term:'<span class="t-ok">apply: {tags: [config]}</span>\n<span class="t-ok">✔ 子任务拿到 tag，正常执行</span>',
+     text:'修法：加 apply 关键字，把 tags 下发给子任务。import_tasks 则天生就继承。',
+     note:'<code>apply</code> 是 2.7+ 的关键字，同样能下发 become、when、environment。注意 tags 还是要在 include 任务本身也写一份，否则过滤不到。'},
+    {d:2400, add:['f-loop'], term:'<span class="t-ok">- include_tasks: x.yml\n  loop: [a, b, c]</span>   <span class="t-fa">✗ import_tasks 不能这样</span>',
+     text:'loop 能力：include_tasks 可以循环，import_tasks 不行（循环会被静态展开多次）。',
+     note:'静态展开的另一个后果：<code>when</code> 会下发到子文件每个任务；而 include 的 <code>when</code> 只管 include 那一行。'},
+    {d:2800, add:['f-verdict5'], term:'<span class="t-sk">import_* → 静态：--tags / --start-at-task / --list-tasks 能穿透</span>\n<span class="t-ac">include_* → 动态：能 loop、文件名能带变量</span>',
+     text:'选择口诀：要精确定位子任务用 import；要循环或动态文件名用 include。',
+     note:'<code>--start-at-task</code> 和 <code>--step</code> 同样只能定位到 import 展开出的子任务。团队里最好统一一种，别混用。'}
+  ]
+}
+];
+
+/* ================= 元素 ================= */
+var $ = function(s,r){return (r||document).querySelector(s)};
+var stage=$('#stage'), navlist=$('#navlist'), sceneNo=$('#sceneNo'), sceneTitle=$('#sceneTitle'),
+    sceneHook=$('#sceneHook'), narrStep=$('#narrStep'), narrText=$('#narrText'), narrNote=$('#narrNote'),
+    progBar=$('#progBar'), progLbl=$('#progLbl'), btnPlay=$('#btnPlay'), playIco=$('#playIco'),
+    playLbl=$('#playLbl'), btnAuto=$('#btnAuto'), recapline=$('#recapline'), s3val=$('#s3val');
+
+var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+var cur=0, beat=-1, playing=false, timer=null, speed=1, autoAll=true, done={};
+
+/* ---------- 建导航 ---------- */
+SCENES.forEach(function(s,i){
+  var b=document.createElement('button');
+  b.className='taskbtn'; b.type='button'; b.dataset.i=i;
+  b.innerHTML='<span class="idx">'+(i+1)+'.</span><span class="lbl">'+s.title+'</span><span class="dot"></span>';
+  b.setAttribute('aria-current','false');
+  b.addEventListener('click',function(){ goto(i,0,true); });
+  navlist.appendChild(b);
+});
+var navBtns=Array.prototype.slice.call(navlist.children);
+
+/* ---------- 建第三幕阶梯 ---------- */
+(function(){
+  var lad=$('#ladder'), sc=SCENES[2];
+  sc.ladder.forEach(function(r){
+    var d=document.createElement('div');
+    d.className='rung'; d.dataset.k=r.k;
+    d.innerHTML='<span class="no">#'+r.no+'</span><span class="src">'+r.src+
+                '</span><span class="val">'+r.val+'</span><span class="mk">◀</span>';
+    lad.appendChild(d);
+  });
+})();
+
+/* ---------- 渲染 recap ---------- */
+function renderRecap(){
+  var n=0; for(var k in done){ if(done[k]) n++; }
+  recapline.innerHTML='viewer : <span class="r-ok">ok='+n+'</span> <span class="r-ch">changed=0</span> '+
+    '<span class="r-un">unwatched='+(SCENES.length-n)+'</span> <span class="r-fa">failed=0</span>';
+  navBtns.forEach(function(b,i){ b.classList.toggle('done', !!done[i]); });
+}
+
+/* ---------- 各幕的 DOM 状态 ---------- */
+function setTerm(id,html){
+  var e=$(id); if(!e) return;
+  e.innerHTML=html||'';
+  if(!reduce){
+    e.classList.remove('flash'); void e.offsetWidth; e.classList.add('flash');
+    setTimeout(function(){ e.classList.remove('flash'); },450);
+  }
+}
+
+function renderScene1(flags){
+  var sc=$('.s1');
+  ['cfg','inv','facts','fork','pack','parse'].forEach(function(k){
+    var li=$('.s1 .steps li[data-k="'+k+'"]'); if(li) li.classList.toggle('on', flags.indexOf('f-'+k)>=0);
+  });
+  sc.classList.toggle('b-out', flags.indexOf('b-out')>=0);
+  sc.classList.toggle('b-back', flags.indexOf('f-back')>=0);
+  var lit = flags.indexOf('f-fork')>=0;
+  Array.prototype.forEach.call(sc.querySelectorAll('.wire'),function(w){ w.classList.toggle('on',lit); });
+  if(flags.indexOf('f-facts')>=0){
+    Array.prototype.forEach.call(sc.querySelectorAll('.wire'),function(w){ w.classList.add('on'); });
+  }
+  Array.prototype.forEach.call(sc.querySelectorAll('.tgt'),function(t,i){
+    var running = flags.indexOf('f-run')>=0;
+    t.classList.toggle('run', running);
+    var bd=t.querySelector('.badge');
+    if(flags.indexOf('f-badge')>=0){
+      var st = i===0?['b-changed','changed'] : i===1?['b-ok','ok'] : ['b-failed','failed'];
+      bd.className='badge show '+st[0]; bd.textContent=st[1];
+    } else { bd.className='badge'; bd.textContent=''; }
+  });
+  sc.classList.toggle('lit-ctl', flags.indexOf('f-cfg')>=0);
+  $('.s1 .ctl').classList.toggle('lit', flags.length>0);
+}
+
+function renderScene2(flags){
+  var rows=$$('.s2 .trow'), map={
+    'f-t1':[0,'st-changed','changed','f-n1'],
+    'f-t2':[1,'st-changed','changed','f-n2'],
+    'f-t3':[2,'st-ok','ok',null],
+    'f-t4':[3,'st-failed','FAILED!',null]
+  };
+  rows.forEach(function(r){ r.className='trow'; r.querySelector('.st').textContent='-';
+    r.querySelector('.flag').classList.remove('show'); });
+  ['f-t1','f-t2','f-t3','f-t4'].forEach(function(k){
+    if(flags.indexOf(k)<0) return;
+    var m=map[k], r=rows[m[0]];
+    r.classList.add('on',m[1]); r.querySelector('.st').textContent=m[2];
+    if(m[3] && flags.indexOf(m[3])>=0) r.querySelector('.flag').classList.add('show');
+  });
+  var q1=$('.s2 .slot[data-s="1"]');
+  q1.classList.toggle('filled', flags.indexOf('f-q1')>=0 && flags.indexOf('f-good')<0);
+  q1.classList.toggle('fired', flags.indexOf('f-good')>=0);
+  $$('.s2 .slot').forEach(function(s,i){ if(i===1) s.style.opacity='0.22'; });
+  var mb=$('#modeBox'), v=$('#verdict2');
+  mb.className='mode'; v.className='verdictbar'; v.textContent='';
+  if(flags.indexOf('f-bad')>=0 && flags.indexOf('f-good')<0){
+    mb.className='mode bad'; mb.innerHTML='force_handlers: <b>false</b>（默认值）';
+    v.className='verdictbar show bad';
+    v.textContent='⚠ 配置已写盘，nginx 仍用旧配置运行 —— 不一致状态';
+  }
+  if(flags.indexOf('f-good')>=0){
+    mb.className='mode good'; mb.innerHTML='force_handlers: <b>true</b>（已开启）';
+    v.className='verdictbar show good';
+    v.textContent='✔ handler 照常执行，磁盘与进程状态一致';
+  }
+}
+
+function renderScene3(flags,b){
+  var rungs=$$('.s3 .rung');
+  var lastWin=-1;
+  rungs.forEach(function(r,i){
+    var on = flags.indexOf(r.dataset.k)>=0;
+    r.classList.toggle('on',on);
+    if(on) lastWin=i;
+  });
+  rungs.forEach(function(r,i){
+    r.classList.toggle('win', i===lastWin);
+    r.classList.toggle('warn', i===lastWin && flags.indexOf('f-l4')>=0 && r.dataset.k==='f-l4');
+  });
+  if(b && b.val!==undefined){
+    var prev=s3val.textContent;
+    s3val.textContent = flags.length? b.val : '未定义';
+    if(prev!==s3val.textContent && !reduce){
+      s3val.classList.remove('bump'); void s3val.offsetWidth; s3val.classList.add('bump');
+    }
+  }
+}
+
+function renderScene4(flags){
+  var L=$('#fileL'), R=$('#fileR'), pl=$('#pillL'), pr=$('#pillR');
+  var n1=flags.indexOf('f-r1')>=0, n2=flags.indexOf('f-r2')>=0, n3=flags.indexOf('f-r3')>=0;
+  var cnt=(n1?1:0)+(n2?1:0)+(n3?1:0);
+  pl.textContent = cnt? '已运行 '+cnt+' 次' : '未运行';
+  pr.textContent = cnt? '已运行 '+cnt+' 次' : '未运行';
+  pl.classList.toggle('hot', cnt>0); pr.classList.toggle('hot', cnt>0);
+  if(!cnt){
+    L.innerHTML='<span class="ph">/etc/sysctl.conf 内容：</span>\n<span class="ph">（空）</span>';
+    R.innerHTML='<span class="ph">/etc/sysctl.d/99-k8s.conf 内容：</span>\n<span class="ph">（空）</span>';
+  } else {
+    var lines='# /etc/sysctl.conf\n';
+    for(var i=0;i<cnt;i++) lines += '<span class="dup">net.ipv4.ip_forward=1</span>\n';
+    L.innerHTML=lines+'<span class="ph">↑ 重复 '+cnt+' 行</span>';
+    R.innerHTML='<span class="fine">net.ipv4.ip_forward=1</span>\n<span class="ph">↑ 永远只有 1 行</span>';
+  }
+}
+
+function renderScene5(flags){
+  var load=flags.indexOf('f-load')>=0, tags=flags.indexOf('f-tags')>=0,
+      apply=flags.indexOf('f-apply')>=0, skipR=flags.indexOf('f-skipR')>=0,
+      dyn=flags.indexOf('f-dyn')>=0, loop=flags.indexOf('f-loop')>=0;
+  var phL=$('#phL'), phR=$('#phR');
+  var phase = (tags||apply||skipR)? '阶段：运行期（--tags config）' : (dyn? '阶段：运行期' : '阶段：playbook 加载期');
+  phL.textContent=phase; phR.textContent=phase;
+  phL.classList.toggle('on', tags||apply||skipR||dyn||load);
+  phR.classList.toggle('on', tags||apply||skipR||dyn||load);
+  $$('.s5 .subtask[data-l]').forEach(function(e){ e.classList.toggle('show', load); });
+  $$('.s5 .subtask[data-r]').forEach(function(e){
+    e.classList.toggle('show', dyn || tags || apply || skipR || loop);
+  });
+  $$('.s5 .subtask[data-l] .tg').forEach(function(e){
+    e.textContent = tags? 'tags: config' : '';
+    e.parentElement.classList.toggle('tagged', tags);
+    e.parentElement.classList.toggle('skipped', false);
+  });
+  $$('.s5 .subtask[data-r] .tg').forEach(function(e){
+    if(!tags){ e.textContent=''; }
+    else if(apply){ e.textContent='tags: config'; }
+    else { e.textContent='无 tag'; }
+    e.parentElement.classList.toggle('tagged', tags && apply);
+    e.parentElement.classList.toggle('untagged', tags && !apply);
+    e.parentElement.classList.toggle('skipped', skipR && !apply);
+  });
+  $('#headR').classList.toggle('dim', !dyn && !tags && !apply && !skipR && !loop);
+}
+
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+
+var RENDER=[renderScene1,renderScene2,renderScene3,renderScene4,renderScene5];
+var TERMS=['#term1','#term2',null,'#term4','#term5'];
+var FLAGS=[];
+
+/* ---------- 场景切换 ---------- */
+function mount(i){
+  cur=i; beat=-1; FLAGS=[];
+  var sc=SCENES[i];
+  $$('.sc').forEach(function(s,idx){ s.hidden = (idx!==i); });
+  sceneNo.textContent='TASK '+(i+1)+'/'+SCENES.length;
+  sceneTitle.textContent=sc.title;
+  sceneHook.innerHTML=sc.hook;
+  navBtns.forEach(function(b,k){ b.setAttribute('aria-current', k===i?'true':'false'); });
+  if(TERMS[i]) setTerm(TERMS[i],'<span class="t-dim">等待开始…</span>');
+  if(i===2){ s3val.textContent='未定义'; }
+  RENDER[i](FLAGS,null);
+  narrStep.textContent='第 0 / '+sc.beats.length+' 步';
+  narrText.textContent='按「播放」或「下一步」开始这一幕。';
+  narrNote.hidden=true;
+  setProg(0);
+}
+
+function applyBeat(i){
+  var sc=SCENES[i], b=sc.beats[beat];
+  if(!b) return;
+  (b.add||[]).forEach(function(f){ if(FLAGS.indexOf(f)<0) FLAGS.push(f); });
+  if(TERMS[i] && b.term!==undefined) setTerm(TERMS[i], b.term);
+  RENDER[i](FLAGS,b);
+  narrStep.textContent='第 '+(beat+1)+' / '+sc.beats.length+' 步';
+  narrText.textContent=b.text;
+  if(b.note){ narrNote.hidden=false; narrNote.innerHTML='<b>记忆点</b> · '+b.note; }
+  else { narrNote.hidden=true; }
+  if(!reduce){
+    var box=$('.narr');
+    box.classList.remove('flash'); void box.offsetWidth; box.classList.add('flash');
+    setTimeout(function(){ box.classList.remove('flash'); },450);
+  }
+}
+
+function setProg(p){
+  progBar.style.width=(p*100).toFixed(1)+'%';
+  progLbl.textContent=Math.round(p*100)+'%';
+}
+
+function stepFwd(){
+  var sc=SCENES[cur];
+  if(beat < sc.beats.length-1){ beat++; applyBeat(cur); setProg((beat+1)/sc.beats.length); }
+  else {
+    done[cur]=true; renderRecap();
+    if(autoAll && cur < SCENES.length-1){ goto(cur+1,0,true); return true; }
+    stop(); setProg(1); return false;
+  }
+  return true;
+}
+function stepBack(){
+  if(beat>0){
+    beat--;
+    FLAGS=[]; var sc=SCENES[cur];
+    for(var k=0;k<=beat;k++){ (sc.beats[k].add||[]).forEach(function(f){ if(FLAGS.indexOf(f)<0) FLAGS.push(f); }); }
+    if(TERMS[cur]) setTerm(TERMS[cur], sc.beats[beat].term!==undefined? sc.beats[beat].term : '');
+    RENDER[cur](FLAGS, sc.beats[beat]);
+    narrStep.textContent='第 '+(beat+1)+' / '+sc.beats.length+' 步';
+    narrText.textContent=sc.beats[beat].text;
+    if(sc.beats[beat].note){ narrNote.hidden=false; narrNote.innerHTML='<b>记忆点</b> · '+sc.beats[beat].note; }
+    else narrNote.hidden=true;
+    setProg((beat+1)/sc.beats.length);
+  } else {
+    if(cur>0) goto(cur-1, SCENES[cur-1].beats.length-1, false);
+    else mount(0);
+  }
+}
+function applyBeatAt(i,k){
+  beat=k; FLAGS=[];
+  var sc=SCENES[i];
+  for(var x=0;x<=k;x++){ (sc.beats[x].add||[]).forEach(function(f){ if(FLAGS.indexOf(f)<0) FLAGS.push(f); }); }
+  if(TERMS[i]) setTerm(TERMS[i], sc.beats[k].term!==undefined? sc.beats[k].term : '');
+  RENDER[i](FLAGS, sc.beats[k]);
+  narrStep.textContent='第 '+(k+1)+' / '+sc.beats.length+' 步';
+  narrText.textContent=sc.beats[k].text;
+  if(sc.beats[k].note){ narrNote.hidden=false; narrNote.innerHTML='<b>记忆点</b> · '+sc.beats[k].note; }
+  else narrNote.hidden=true;
+  setProg((k+1)/sc.beats.length);
+}
+function goto(i,b,autoplay){
+  mount(i);
+  if(b && b>0) applyBeatAt(i,b);
+  if(autoplay && !reduce) play(); else if(autoplay && reduce) finishScene();
+}
+function finishScene(){
+  var sc=SCENES[cur];
+  for(beat=0;beat<sc.beats.length;beat++) applyBeat(cur);
+  beat=sc.beats.length-1; setProg(1); done[cur]=true; renderRecap(); stop();
+}
+
+/* ---------- 播放控制 ---------- */
+function play(){
+  if(playing) return;
+  playing=true; playIco.textContent='❚❚'; playLbl.textContent='暂停';
+  btnPlay.setAttribute('aria-label','暂停');
+  tick();
+}
+function stop(){
+  playing=false; clearTimeout(timer); timer=null;
+  playIco.textContent='▶'; playLbl.textContent='播放';
+  btnPlay.setAttribute('aria-label','播放');
+}
+function tick(){
+  if(!playing) return;
+  var sc=SCENES[cur], b=sc.beats[beat<0?0:beat];
+  var d=(b? b.d : 1600)/speed;
+  timer=setTimeout(function(){
+    if(!playing) return;
+    if(beat<0){ beat=0; applyBeat(cur); setProg(1/sc.beats.length); tick(); }
+    else { var more=stepFwd(); if(more && playing) tick(); }
+  }, beat<0? 260/speed : d);
+}
+function toggle(){ playing? stop() : play(); }
+
+btnPlay.addEventListener('click',toggle);
+$('#btnNext').addEventListener('click',function(){ stop(); if(beat<0){ applyBeatAt(cur,0); } else stepFwd(); });
+$('#btnPrev').addEventListener('click',function(){ stop(); stepBack(); });
+$('#btnRestart').addEventListener('click',function(){ stop(); goto(cur,0,true); });
+btnAuto.addEventListener('click',function(){
+  autoAll=!autoAll; btnAuto.setAttribute('aria-pressed', autoAll?'true':'false');
+});
+$$('.speedgrp button').forEach(function(b){
+  b.addEventListener('click',function(){
+    speed=parseFloat(b.dataset.sp);
+    $$('.speedgrp button').forEach(function(x){ x.setAttribute('aria-pressed', x===b?'true':'false'); });
+    if(playing){ clearTimeout(timer); tick(); }
+  });
+});
+document.addEventListener('keydown',function(e){
+  if(e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if(e.target && e.target.isContentEditable) return;
+  if(e.code==='Space'){
+    e.preventDefault();
+    if(e.repeat) return;
+    toggle();
+  }
+  else if(e.key==='ArrowRight'){ e.preventDefault(); stop(); if(beat<0){ applyBeatAt(cur,0); } else stepFwd(); }
+  else if(e.key==='ArrowLeft'){ e.preventDefault(); stop(); stepBack(); }
+  else if(e.key==='r'||e.key==='R'){ stop(); goto(cur,0,true); }
+  else if(/^[1-5]$/.test(e.key)){ var n=parseInt(e.key,10)-1; if(n<SCENES.length) goto(n,0,true); }
+});
+
+/* ---------- 记住上次进度（仅本机便利，读不到也不影响） ---------- */
+var KEY='ansible-5acts';
+try{
+  var saved=JSON.parse(localStorage.getItem(KEY)||'{}');
+  if(saved.speed && [0.6,1,1.6,2.4].indexOf(saved.speed)>=0){
+    speed=saved.speed;
+    $$('.speedgrp button').forEach(function(x){ x.setAttribute('aria-pressed', parseFloat(x.dataset.sp)===speed?'true':'false'); });
+  }
+  if(typeof saved.scene==='number' && saved.scene>=0 && saved.scene<SCENES.length) cur=saved.scene;
+}catch(err){}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({scene:cur,speed:speed})); }catch(err){} }
+navBtns.forEach(function(b){ b.addEventListener('click',save); });
+
+/* ---------- 启动 ---------- */
+mount(cur);
+if(reduce){ finishScene(); }
+window.addEventListener('beforeunload',save);
+setInterval(save,4000);
+window.addEventListener('pagehide',save);
+})();
+</script>
+</body>
+</html>
