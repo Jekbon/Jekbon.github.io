@@ -1,0 +1,33 @@
+{{- /* 表格包一层横向滚动容器。
+       主题 .prose table 固定 width:100% 且无 overflow：宽表（7-9 列端口/申请单表）
+       要么溢出正文列盖住侧栏 TOC，要么在 overflow-wrap 收缩下被压成窄条逐字断行。
+       容器 overflow-x:auto + 表格 width:max-content/min-width:100%：
+       窄表照旧铺满正文列，宽表保持自然列宽、超出部分横向滚动。
+       样式见 assets/css/prose-table.css。
+       上下文字段为 .THead / .TBody（Hugo 0.146+ 的 tables.tableContext）。 */ -}}
+<div class="table-scroll">
+  <table>
+    {{- with .THead }}
+    <thead>
+      {{- range . }}
+      <tr>
+        {{- range . }}
+        <th{{ with .Alignment }} class="align-{{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    {{- end }}
+    {{- with .TBody }}
+    <tbody>
+      {{- range . }}
+      <tr>
+        {{- range . }}
+        <td{{ with .Alignment }} class="align-{{ . }}"{{ end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+    {{- end }}
+  </table>
+</div>

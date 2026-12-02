@@ -18,3 +18,8 @@
 {{- $collapse := resources.Get "css/code-collapse.css" -}}
 {{- if hugo.IsProduction }}{{ $collapse = $collapse | minify | fingerprint }}{{ end }}
 <link rel="stylesheet" href="{{ $collapse.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $collapse.Data.Integrity }}"{{ end }}>
+
+{{- /* 站点自定义：宽表格防溢出（长 code 串撑破正文列、盖住侧栏 TOC） */ -}}
+{{- $ptable := resources.Get "css/prose-table.css" -}}
+{{- if hugo.IsProduction }}{{ $ptable = $ptable | minify | fingerprint }}{{ end }}
+<link rel="stylesheet" href="{{ $ptable.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $ptable.Data.Integrity }}"{{ end }}>

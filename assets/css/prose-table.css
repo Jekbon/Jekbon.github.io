@@ -1,0 +1,30 @@
+/* 宽表格横向滚动容器（配合 layouts/_default/_markup/render-table.html）。
+
+   主题 .prose table 固定 width:100% 且无 overflow 处理：多列端口表/申请单表
+   的 min-content 超过正文列宽时，表格撑破容器、在带 TOC 的布局里盖住侧栏；
+   若改用 overflow-wrap 强行收缩，又会把 8 列压成窄条、单元格内容逐字断行。
+
+   本样式让窄表照旧铺满（min-width:100%），长句列在容器内换行（width:fit-content），
+   仅当不可断内容撑出 min-content 时表格才取自然宽、超出部分横向滚动。主题 .prose table 的上下 margin 移到容器上，
+   避免容器与表格的 margin 叠加。加载顺序在 main.css 之后，同优先级下本文件生效。 */
+
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 1.5em 0;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table-scroll table {
+  /* fit-content = shrink-to-fit：长句列在容器内换行铺满；
+     当 min-content（不可断的长 code/数字串）超过容器时表格取 min-content 自然宽，
+     超出部分由外层容器横向滚动。min-width 兜住窄表，使其照旧铺满正文列。 */
+  width: fit-content;
+  min-width: 100%;
+  margin: 0;
+}
+
+/* render hook 用 class 输出对齐（goldmark 不再写内联 style） */
+.align-left { text-align: left; }
+.align-center { text-align: center; }
+.align-right { text-align: right; }
