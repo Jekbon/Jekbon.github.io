@@ -171,7 +171,7 @@ all:
 ```bash
 # ~/.ssh/config
 Host bastion
-    HostName 111.207.111.194
+    HostName 203.0.113.10
     Port 20080
     User ops
     IdentityFile ~/.ssh/id_ed25519

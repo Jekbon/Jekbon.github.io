@@ -240,7 +240,7 @@ all:
   vars:
     ansible_user: devops
     ansible_ssh_common_args: >-
-      -o ProxyCommand="ssh -W %h:%p -q bastion-user@111.207.111.194 -p 20080"
+      -o ProxyCommand="ssh -W %h:%p -q bastion-user@203.0.113.10 -p 20080"
   children:
     internal:
       hosts:
@@ -560,7 +560,7 @@ ansible 'prod_gpu' -m ping                    # 只探 GPU 节点
 all:
   vars:
     ansible_user: root
-    ansible_ssh_common_args: '-o ProxyJump=ops@111.207.111.194:20080 -o StrictHostKeyChecking=no'
+    ansible_ssh_common_args: '-o ProxyJump=ops@203.0.113.10:20080 -o StrictHostKeyChecking=no'
     ansible_python_interpreter: /usr/bin/python3
   hosts:
     loongson1: {ansible_host: 172.16.5.11}
