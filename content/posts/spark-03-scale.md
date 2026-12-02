@@ -90,10 +90,15 @@ spark.sql.streaming.stateStore.providerClass=org.apache.spark.sql.execution.stre
 
 **架构**：客户端与服务端解耦，DataFrame 操作被翻译成 unresolved logical plan，用 **Protocol Buffers** 编码，经 **gRPC（HTTP/2）** 传输；服务端解析后走标准优化器/执行引擎，结果以 **Arrow 行批**流式返回。
 
-```
-Client (DataFrame API) ──protobuf plan──▶ gRPC ──▶ Spark Connect Server ──▶ Spark 执行
-       ▲                                                                        │
-       └──────────────────── Arrow row batches ◀────────────────────────────────┘
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30, "padding": 6}, "themeVariables": {"fontSize": "14px"}}}%%
+flowchart LR
+    C["Client (DataFrame API)"]
+    S["Connect Server"]
+    X["Spark 执行"]
+    C -->|"gRPC (protobuf)"| S
+    S --> X
+    X -.->|"Arrow row batches"| C
 ```
 
 **对比传统 SparkSession：**
@@ -534,17 +539,19 @@ spark.decommission.enabled            true
 
 ### 2.4 扩容路径建议
 
-```
-L0 local[*]  开发验证
-   ↓  需要多机 / 数据本地性
-L1 Standalone(+ZK HA)  小团队、负载单一、运维人力少
-   ↓  多租户 / 队列管理 / 细粒度权限 / Python cluster 模式 / Kerberos
-L2 YARN  已有 Hadoop 生态、需要 Push-based Shuffle、需要队列与 Kerberos
-   或
-L2 K8s  云原生、容器化交付、弹性伸缩、与其他服务混部
-   ↓  节点数上升
-L3/L4  重点转向：Driver 内存与 RPC 上限、AQE 全开、shuffle 优化、
-       动态分配 + 优雅下线、History Server 分层、Spark Connect 做接入层
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 30, "padding": 6}, "themeVariables": {"fontSize": "13px"}}}%%
+flowchart TD
+    L0["L0 local[*]"]
+    L1["L1 Standalone (+ZK HA)"]
+    L2Y["L2 YARN"]
+    L2K["L2 K8s"]
+    L34["L3/L4 重点转向：Driver/RPC 上限、AQE、shuffle、动态分配、History Server、Spark Connect"]
+    L0 -->|"多机 / 数据本地性"| L1
+    L1 -->|"多租户 / 队列 / 权限 / Python cluster / Kerberos"| L2Y
+    L1 --> L2K
+    L2Y -->|"节点数上升"| L34
+    L2K --> L34
 ```
 
 **迁移到 YARN 的触发条件**：需要跨应用队列/公平调度、需要 Kerberos、需要 Push-based Shuffle、需要 `spark.executor.maxNumFailures` 容错、需要 Python 应用跑 cluster 模式。

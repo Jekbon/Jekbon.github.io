@@ -64,15 +64,18 @@ series: "Spark 4.3.0 运维"
 
 ## 2. 集群架构与核心概念
 
-```
-┌──────────────┐      ┌─────────────────┐
-│ Driver       │─────▶│ Cluster Manager │   (Standalone / YARN / Kubernetes)
-│ (SparkContext)│      └────────┬────────┘
-└──────┬───────┘               │ 分配资源
-       │ 下发 Task              ▼
-       │              ┌──────────────────┐  ┌──────────────────┐
-       └─────────────▶│ Executor (Worker) │  │ Executor (Worker) │ ...
-                      └──────────────────┘  └──────────────────┘
+```mermaid
+%%{init: {"flowchart": {"nodeSpacing": 24, "rankSpacing": 30, "padding": 6}, "themeVariables": {"fontSize": "14px"}}}%%
+flowchart LR
+    DR["Driver<br/>(SparkContext)"]
+    CM["Cluster Manager"]
+    E1["Executor"]
+    E2["Executor ..."]
+    DR -->|"提交"| CM
+    CM -->|"分配资源"| E1
+    CM --> E2
+    DR -->|"下发 Task"| E1
+    DR -->|"下发 Task"| E2
 ```
 
 **执行流程：**
