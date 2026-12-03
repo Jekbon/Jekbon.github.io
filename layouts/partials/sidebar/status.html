@@ -1,5 +1,9 @@
 <div class="panel-status" aria-label="站点状态">
     <div><span class="dot" aria-hidden="true"></span> 在线</div>
+    {{- $posts := where site.RegularPages "Type" "posts" -}}
+    {{- with $posts -}}
+    <div>文章 {{ len $posts }} 篇 · 系列 {{ len site.Taxonomies.series }} 个</div>
+    {{- end -}}
     <div>构建于 {{ now.Format "2006-01-02 15:04 MST" }}</div>
     {{- $rev := hugo.CommitHash -}}
     {{- if not $rev }}{{ with .GitInfo }}{{ $rev = .Hash }}{{ end }}{{ end -}}
