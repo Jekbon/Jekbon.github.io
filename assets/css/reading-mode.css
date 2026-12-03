@@ -1,4 +1,4 @@
-/* 沉浸式阅读模式：收起左侧栏（panel）与右侧目录（toc），
+/* 沉浸式阅读模式：收起左侧栏（panel），目录（toc）变左侧抽屉可随时召唤，
    放大正文容器宽度与字号，聚焦文章内容。变量沿用主题 token，
    明暗两套自动跟随。加载顺序在 main.css 之后。 */
 
@@ -10,7 +10,7 @@
   grid-column: 5;
 }
 
-/* 左右侧栏平滑收起 */
+/* 左侧栏收起 */
 body.reading-mode .panel {
   width: 0;
   overflow: hidden;
@@ -18,15 +18,78 @@ body.reading-mode .panel {
   opacity: 0;
   transition: width 240ms var(--ease-out-quad), opacity 200ms ease, border-right-width 240ms;
 }
+
+/* 目录：沉浸模式下变左侧抽屉，默认滑出屏幕，可随时召唤/隐藏 */
 body.reading-mode .toc {
-  width: 0;
-  padding-left: 0;
-  padding-right: 0;
-  overflow: hidden;
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  height: 100vh;
+  width: 17rem;
+  max-height: 100vh;
+  padding: 1.25rem;
+  margin: 0;
+  background: var(--bg-raised);
+  border-left: 0;
+  border-right: 1px solid var(--border-soft);
+  transform: translateX(-105%);
+  opacity: 1;
+  z-index: 55;
+  font-size: 0.72rem; /* 目录字体小 */
+  transition: transform 240ms var(--ease-out-quad);
+}
+body.reading-mode .toc.is-open {
+  transform: translateX(0);
+  box-shadow: 8px 0 28px rgba(0, 0, 0, 0.18);
+}
+
+/* 左侧悬浮手柄：召唤/隐藏目录（仅沉浸模式显示） */
+.toc-handle {
+  position: fixed;
+  left: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 56;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 84px;
+  border: 1px solid var(--border-soft);
+  border-left: 0;
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--bg-raised) 88%, transparent);
+  color: var(--fg-muted);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  transition: color 150ms, background 150ms;
+}
+.toc-handle:hover {
+  color: var(--color-accent);
+  background: var(--bg-raised);
+}
+body.reading-mode .toc-handle {
+  display: inline-flex;
+}
+body.reading-mode .toc-handle.is-hidden {
+  display: none;
+}
+
+/* 遮罩：目录抽屉打开时盖住正文，点它关闭 */
+.toc-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 54;
+  background: rgba(0, 0, 0, 0.35);
   opacity: 0;
-  border-left-width: 0;
-  transition: width 240ms var(--ease-out-quad), padding 240ms var(--ease-out-quad),
-    opacity 200ms ease, border-left-width 240ms;
+  pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.toc-backdrop.is-show {
+  opacity: 1;
+  pointer-events: auto;
 }
 
 /* 正文容器放宽 + 字号放大：封顶 96rem，窄屏时占满父容器，
@@ -56,6 +119,11 @@ body.reading-mode .prose {
   body.reading-mode .container {
     max-width: 100%;
   }
+  /* 移动端目录抽屉占 85vw 宽，封顶 20rem */
+  body.reading-mode .toc {
+    width: 85vw;
+    max-width: 20rem;
+  }
 }
 
 /* 减少动效偏好：关闭过渡 */
@@ -63,7 +131,9 @@ body.reading-mode .prose {
   body.reading-mode .panel,
   body.reading-mode .toc,
   body.reading-mode .container,
-  body.reading-mode .prose {
+  body.reading-mode .prose,
+  .toc-handle,
+  .toc-backdrop {
     transition: none;
   }
 }
