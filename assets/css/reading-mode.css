@@ -29,9 +29,10 @@ body.reading-mode .toc {
     opacity 200ms ease, border-left-width 240ms;
 }
 
-/* 正文容器放宽 + 字号放大 */
+/* 正文容器放宽 + 字号放大：封顶 96rem，窄屏时占满父容器，
+   收起两侧后的空白被正文充分利用 */
 body.reading-mode .container {
-  max-width: 74rem;
+  max-width: min(96rem, 100%);
   transition: max-width 240ms var(--ease-out-quad);
 }
 body.reading-mode .prose {
