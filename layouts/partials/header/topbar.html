@@ -4,6 +4,11 @@
         <span class="label">搜索文章…</span>
         <span class="kbd">/</span>
     </button>
+    {{ if .IsPage }}
+        <button type="button" class="topbar-btn" data-reading-toggle aria-label="沉浸式阅读" aria-pressed="false" title="沉浸式阅读">
+            <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </button>
+    {{ end }}
     {{ if .Site.Params.showDarkLight }}
         <button type="button" class="topbar-btn" data-theme-toggle aria-label="切换明暗主题" title="切换主题">
             <svg class="theme-icon-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>

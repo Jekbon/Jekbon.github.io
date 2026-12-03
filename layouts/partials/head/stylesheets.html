@@ -23,3 +23,8 @@
 {{- $ptable := resources.Get "css/prose-table.css" -}}
 {{- if hugo.IsProduction }}{{ $ptable = $ptable | minify | fingerprint }}{{ end }}
 <link rel="stylesheet" href="{{ $ptable.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $ptable.Data.Integrity }}"{{ end }}>
+
+{{- /* 站点自定义：沉浸式阅读模式（收起左右栏、放大正文） */ -}}
+{{- $reading := resources.Get "css/reading-mode.css" -}}
+{{- if hugo.IsProduction }}{{ $reading = $reading | minify | fingerprint }}{{ end }}
+<link rel="stylesheet" href="{{ $reading.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $reading.Data.Integrity }}"{{ end }}>

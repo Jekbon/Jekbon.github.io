@@ -1,0 +1,68 @@
+/* 沉浸式阅读模式：收起左侧栏（panel）与右侧目录（toc），
+   放大正文容器宽度与字号，聚焦文章内容。变量沿用主题 token，
+   明暗两套自动跟随。加载顺序在 main.css 之后。 */
+
+/* 顶栏多一个沉浸按钮，grid 从 4 列扩到 5 列（搜索=列2、主题=列4、沉浸=列5） */
+.topbar {
+  grid-template-columns: 1fr auto 1fr auto auto;
+}
+.topbar-btn[data-reading-toggle] {
+  grid-column: 5;
+}
+
+/* 左右侧栏平滑收起 */
+body.reading-mode .panel {
+  width: 0;
+  overflow: hidden;
+  border-right-width: 0;
+  opacity: 0;
+  transition: width 240ms var(--ease-out-quad), opacity 200ms ease, border-right-width 240ms;
+}
+body.reading-mode .toc {
+  width: 0;
+  padding-left: 0;
+  padding-right: 0;
+  overflow: hidden;
+  opacity: 0;
+  border-left-width: 0;
+  transition: width 240ms var(--ease-out-quad), padding 240ms var(--ease-out-quad),
+    opacity 200ms ease, border-left-width 240ms;
+}
+
+/* 正文容器放宽 + 字号放大 */
+body.reading-mode .container {
+  max-width: 74rem;
+  transition: max-width 240ms var(--ease-out-quad);
+}
+body.reading-mode .prose {
+  font-size: 1.125rem;
+  transition: font-size 240ms var(--ease-out-quad);
+}
+
+/* 沉浸按钮激活态 */
+.topbar-btn.reading-active {
+  color: var(--color-accent);
+  border-color: var(--color-accent);
+}
+
+/* 移动端（≤55.99em，侧栏是顶部条）不收起侧栏，只放大正文 */
+@media (max-width: 55.99em) {
+  body.reading-mode .panel {
+    width: 100%;
+    opacity: 1;
+    border-right-width: 0;
+  }
+  body.reading-mode .container {
+    max-width: 100%;
+  }
+}
+
+/* 减少动效偏好：关闭过渡 */
+@media (prefers-reduced-motion: reduce) {
+  body.reading-mode .panel,
+  body.reading-mode .toc,
+  body.reading-mode .container,
+  body.reading-mode .prose {
+    transition: none;
+  }
+}
