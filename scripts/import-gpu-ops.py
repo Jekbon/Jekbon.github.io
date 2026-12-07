@@ -12,6 +12,7 @@
 用法: python3 scripts/import-gpu-ops.py [源目录]
 """
 import datetime
+import os
 import pathlib
 import re
 import sys
@@ -79,11 +80,13 @@ META = {
 }
 
 # 脱敏规则：顺序敏感，先替换长的
+# 真实值一律从环境变量读取，禁止在仓库源码中出现（仓库是公开的）。
+# 首次使用前在本机导出，例如：
+#   export BLOG_SANITIZE_MINIO_ADDR="10.x.x.x:xxxx" BLOG_SANITIZE_GITLAB_HOST="gitlab.example.tech"
 SANITIZE = [
-    ('aicoda123!', 'REPLACE_WITH_STRONG_SECRET'),          # 真实 MinIO secret key
-    ('10.240.0.58:12888', '10.0.0.58:9000'),               # 真实内网 MinIO 地址+端口
-    ('10.240.0.58', '10.0.0.58'),                          # 真实内网服务器
-    ('gitlab.aicoda.tech', 'gitlab.example.com'),          # 真实公司 GitLab
+    (os.environ['BLOG_SANITIZE_MINIO_ADDR'], '10.0.0.58:9000'),   # 内网 MinIO 地址+端口
+    (os.environ['BLOG_SANITIZE_SERVER_IP'], '10.0.0.58'),         # 内网服务器 IP
+    (os.environ['BLOG_SANITIZE_GITLAB_HOST'], 'gitlab.example.com'),  # 公司 GitLab 域名
 ]
 
 # 指向本地相对路径的系列引用块（在博客里是死链）

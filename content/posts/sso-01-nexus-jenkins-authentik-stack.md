@@ -235,7 +235,7 @@ services:
       AUTHENTIK_HOST: http://authentik-server:9000
       AUTHENTIK_TOKEN: "CHANGE_ME_outpost_token"   # Authentik 后台生成
     ports:
-      - "3389:3389"
+      - "389:389"
       - "6636:6636"
     deploy:
       resources:
@@ -310,7 +310,7 @@ Bind/Search Mode 均 direct、UID/GID 起始 2000/4000、绑定到
 
 | 配置项 | 值 |
 |---|---|
-| 服务器 | `ldap://10.0.0.58:3389` |
+| 服务器 | `ldap://10.0.0.58:389` |
 | Search Base | `dc=example,dc=local` |
 | Auth Username | `cn=svc-ldap-bind,ou=users,dc=example,dc=local` |
 | User Base DN / Object Class | `ou=users` / `person` |
@@ -320,7 +320,7 @@ Bind/Search Mode 均 direct、UID/GID 起始 2000/4000、绑定到
 **Jenkins 侧**（`init.groovy.d/ldap-config.groovy`，每次启动执行）：
 
 ```groovy
-server:           '10.0.0.58:3389'
+server:           '10.0.0.58:389'
 rootDN:           'dc=example,dc=local'
 managerDN:        'cn=svc-ldap-bind,ou=users,dc=example,dc=local'
 managerPassword:  '<从密钥管理获取，不入库不入文档>'

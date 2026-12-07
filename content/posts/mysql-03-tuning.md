@@ -1013,7 +1013,7 @@ spec:
       storage:
         ociObjectStorage: ...   # 或 s3/minio
 ```
-- 备份走 MySQL Shell `dumpInstance`（逻辑并行导出），落地对象存储（MinIO/S3 兼容即可，本地 10.240.0.58 的 MinIO 可直接对接）。
+- 备份走 MySQL Shell `dumpInstance`（逻辑并行导出），落地对象存储（MinIO/S3 兼容即可，本地 10.0.0.58 的 MinIO 可直接对接）。
 - **升级 = 改 CR 的 `spec.version`**，Operator 自动滚动：先 Secondary 后 Primary，自动维护多数派，无需手工 SOP（对比 2.12 的裸机 SOP）。
 
 ### 8.3 K8s 环境特有调优清单

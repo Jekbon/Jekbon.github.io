@@ -145,7 +145,7 @@ flowchart LR
 | 参数 | 说明 |
 |---|---|
 | `--class` | 应用入口类，如 `org.apache.spark.examples.SparkPi` |
-| `--master` | 集群 Master URL，如 `spark://23.195.26.187:7077` |
+| `--master` | 集群 Master URL，如 `spark://203.0.113.31:7077` |
 | `--deploy-mode` | `cluster`（Driver 跑在 Worker 节点）或 `client`（Driver 跑在本地客户端进程，**默认值**） |
 | `--conf` | 任意 Spark 配置项，格式 `key=value`；值含空格需加引号；多个配置分多次传 |
 | `application-jar` | 打包好的 jar 路径，必须**集群内全局可见**（如 `hdfs://` 或所有节点都存在的 `file://` 路径） |
