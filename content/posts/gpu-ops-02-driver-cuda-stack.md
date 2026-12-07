@@ -955,6 +955,8 @@ crictl info 2>/dev/null | jq '.config.containerd.runtimes | keys'
 
 ### 8.3 Docker daemon.json 配置
 
+```bash
+
 # 环境: Docker/containerd + nvidia-container-toolkit v1.17.4 / CUDA 12.8（R570 驱动）
 # 使用 nvidia-ctk 自动配置 Docker
 nvidia-ctk runtime configure --runtime=docker
@@ -983,7 +985,7 @@ systemctl restart docker
 
 # 验证
 docker run --rm --gpus all nvcr.io/nvidia/cuda:12.8.1-base-ubuntu22.04 nvidia-smi
-```text
+```
 
 ### 8.4 CDI 模式简介
 
@@ -1016,7 +1018,7 @@ ctr run --rm \
 # 在 kubelet 配置中启用：
 # featureGates:
 #   DevicePluginCDIDevices: true
-```text
+```
 
 ### 8.5 验证命令
 
@@ -1045,7 +1047,7 @@ __global__ void hello() { printf("Hello from GPU %d\\n", blockIdx.x); }
 int main() { hello<<<8,1>>>(); cudaDeviceSynchronize(); return 0; }
 CUDA_EOF
 nvcc /tmp/test.cu -o /tmp/test && /tmp/test'
-```text
+```
 
 ---
 
@@ -1070,7 +1072,7 @@ nvidia-smi -q -d RETIRED_PAGES   # 退役页面
 nvidia-smi -q -d ROW_REMAPPER    # 行重映射状态
 nvidia-smi -q -d PCIE            # PCIe 链路状态
 nvidia-smi -q -d NVLINK          # NVLink 状态
-```text
+```
 
 **各 section 关键判读**：
 
@@ -1105,7 +1107,7 @@ nvidia-smi dmon -s pucvmet -d 1
 # gtemp：<85°C 正常（A100），<88°C 正常（H100）
 # sm：SM Clock，训练时应维持 Boost 频率
 # rx_util/tx_util：NVLink 收发带宽（MB/s），AllReduce 时应接近峰值
-```text
+```
 
 ### 9.3 nvidia-smi pmon（进程监控）
 
@@ -1123,7 +1125,7 @@ nvidia-smi pmon -d 1
 # type: C=Compute, G=Graphics, C+G=混合
 # sm/mem：SM 和显存控制器利用率（%）
 # 训练时 sm 应 >80%，如 <50% 说明 GPU 饥饿（数据供给不足）
-```text
+```
 
 ### 9.4 功率限制（-pl）
 
@@ -1139,7 +1141,7 @@ nvidia-smi -i 0 -pl 350  # 仅 GPU 0
 nvidia-smi -pl 400
 
 # 注意：需要 root 权限；某些 OEM 锁定了功率上限，无法超过出厂设置
-```text
+```
 
 ### 9.5 锁频（-lgc）
 
@@ -1156,7 +1158,7 @@ nvidia-smi -lmc 1593  # A100 显存锁定到 1593 MHz
 # 解除锁频
 nvidia-smi -rgc  # 解除 SM 频率锁定
 nvidia-smi -rmc  # 解除显存频率锁定
-```text
+```
 
 ### 9.6 MIG 子命令
 
@@ -1177,7 +1179,7 @@ nvidia-smi -i 0 -dgi -gi 0  # 删除 GPU Instance 0
 # 禁用 MIG 模式
 nvidia-smi -i 0 -mig 0  # 需重置 GPU 或重启
 nvidia-smi -i 0 -r  # 重置 GPU
-```text
+```
 
 ### 9.7 nvlink 子命令
 
@@ -1201,7 +1203,7 @@ nvidia-smi nvlink --capabilities
 
 # 重置 NVLink 错误计数
 nvidia-smi nvlink --error --reset
-```text
+```
 
 ### 9.8 topo（拓扑）
 
@@ -1217,7 +1219,7 @@ nvidia-smi topo -p 2  # GPU 0 和 GPU 2 之间的 PCIe 路径
 
 # 基于拓扑推荐 CUDA 可见设备（NUMA 对齐）
 nvidia-smi topo -c 0  # 与 GPU 0 同 NUMA 的 CPU 核
-```text
+```
 
 ### 9.9 GPU 重置（-r）
 
@@ -1229,7 +1231,7 @@ nvidia-smi -i 0 -r
 # - 重置前必须确保无进程在使用该 GPU
 # - SXM 版 GPU 在某些 XID 错误后需要整节点重启，单卡 -r 不一定能恢复
 # - 重置后需重新加载 CUDA 上下文
-```text
+```
 
 ---
 
@@ -1287,4 +1289,4 @@ nvidia-ctk --version 2>/dev/null || echo "nvidia-ctk not installed"
 echo -e "\n=== XID Errors (last 10) ==="
 dmesg | grep -i "xid" | tail -10
 journalctl -k | grep -i "xid" | tail -10
-```text
+```
