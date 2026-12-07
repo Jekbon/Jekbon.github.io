@@ -11,7 +11,7 @@ series: "GPU 集群运维"
 
 ## 本册环境基线
 
-> 以下为本书全部命令/脚本的版本上下文，详见 [00-版本基线](./00-版本基线.md)。
+> 以下为本书全部命令/脚本的版本上下文，详见 [00-版本基线](/posts/gpu-ops-00-version-baseline/)。
 
 | 维度 | 基线版本 |
 |---|---|
@@ -64,7 +64,7 @@ series: "GPU 集群运维"
 | NVLink 状态 | `nvidia-smi nvlink --status` | 所有 link = Active | 每日一次 |
 | PCIe 带宽 | `nvidia-smi -q -d PCIE \| grep 'Tx Throughput'` | 接近满带宽（x16 Gen4 ≈ 25 GB/s） | 每日一次 |
 
-> **版本说明**：XID 92/94/95 自较新驱动分支（R418/R465+）引入；XID 119/120 为 GSP 相关，自 R515+ 引入。详见 [08-故障排查与案例库 §3.1](./08-故障排查与案例库.md)。`nvidia-smi --query-gpu=fan.speed` 在 PCIe 卡（如 A30/A10）返回 N/A，仅 SXM 模组有风扇读数。
+> **版本说明**：XID 92/94/95 自较新驱动分支（R418/R465+）引入；XID 119/120 为 GSP 相关，自 R515+ 引入。详见 [08-故障排查与案例库 §3.1](/posts/gpu-ops-08-troubleshooting/)。`nvidia-smi --query-gpu=fan.speed` 在 PCIe 卡（如 A30/A10）返回 N/A，仅 SXM 模组有风扇读数。
 
 ### 1.2 完整节点巡检脚本
 
@@ -1614,4 +1614,4 @@ find "$SNAP_DIR" -name "prom-snap-*.tar.gz" -mtime +30 -delete
 
 ---
 
-> **下一分册：[08-故障排查与案例库](./08-故障排查与案例库.md)**
+> **下一分册：[08-故障排查与案例库](/posts/gpu-ops-08-troubleshooting/)**
