@@ -7,6 +7,8 @@ tags: ["Kubernetes", "版本管理", "GPU", "DRA"]
 series: "GPU 集群运维"
 ---
 
+> **本系列（GPU 集群运维）**：[00 版本基线](/posts/gpu-ops-00-version-baseline/) · [01 集群交付与验收](/posts/gpu-ops-01-cluster-delivery/) · [02 驱动、固件与 CUDA 软件栈](/posts/gpu-ops-02-driver-cuda-stack/) · [03 Kubernetes 平台层](/posts/gpu-ops-03-kubernetes-platform/) · [04 存储](/posts/gpu-ops-04-storage/) · [05 网络 IB/RoCE 与 NCCL](/posts/gpu-ops-05-network-nccl/) · [06 监控与可观测性](/posts/gpu-ops-06-observability/) · [07 日常运维与节点管理](/posts/gpu-ops-07-node-operations/) · [08 故障排查与案例库](/posts/gpu-ops-08-troubleshooting/) · [09 容量、成本与效率运营](/posts/gpu-ops-09-capacity-cost/) · [10 自动化与平台工程](/posts/gpu-ops-10-automation/) · [11 安全与合规](/posts/gpu-ops-11-security/) · [12 前沿方向与异构算力](/posts/gpu-ops-12-frontier/) · [13 2026 年底的 Kubernetes](/posts/gpu-ops-13-k8s-2026-year-end/)
+
 2026 年 10 月底到 11 月，Kubernetes 生态同时发生了三件事，每一件都直接影响
 正在跑生产集群的人：1.34 停止安全修复、cgroup v1 正式退场、DRA 成为 GPU 调度的
 "官方答案"但推理生态还没跟上。这篇把三件事的事实、时间线和决策依据放在一起。
