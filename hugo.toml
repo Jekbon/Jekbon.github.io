@@ -2,11 +2,23 @@ baseURL = "https://jekbon.github.io/"
 locale = "zh-CN"
 # 决定 <html lang> 与 Pagefind 的中文分词；不设会退化成 en，中文搜索直接失效
 defaultContentLanguage = "zh"
+# 中文按 2 字符/词计数：摘要截断（70 词）与阅读时长估算才对中文生效
+hasCJKLanguage = true
+timeZone = "Asia/Shanghai"   # 不依赖运行环境 TZ，本地与 CI 产物一致
 title = "Jekbon's Blog"
 theme = "rusty-poison"
 enableEmoji = true
 enableRobotsTXT = true
 enableGitInfo = true          # 侧栏状态块的"版本"行需要它读取 git commit
+
+# taxonomy/term（129 个 tag + 17 个系列）不输出 RSS：基本无人订阅，
+# 每个还带全文 content:encoded，纯部署体积（150 个 index.xml 共 4.5MB）
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+  page = ["HTML"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
 
 [pagination]
 pagerSize = 10
