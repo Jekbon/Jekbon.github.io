@@ -28,3 +28,8 @@
 {{- $reading := resources.Get "css/reading-mode.css" -}}
 {{- if hugo.IsProduction }}{{ $reading = $reading | minify | fingerprint }}{{ end }}
 <link rel="stylesheet" href="{{ $reading.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $reading.Data.Integrity }}"{{ end }}>
+
+{{- /* 站点自定义：a11y/交互补丁（对比度、触屏热区、back-to-top、搜索焦点可见性） */ -}}
+{{- $a11y := resources.Get "css/site-a11y.css" -}}
+{{- if hugo.IsProduction }}{{ $a11y = $a11y | minify | fingerprint }}{{ end }}
+<link rel="stylesheet" href="{{ $a11y.RelPermalink }}"{{ if hugo.IsProduction }} integrity="{{ $a11y.Data.Integrity }}"{{ end }}>
