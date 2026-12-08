@@ -291,3 +291,14 @@ taxonomy 实际 key  →  测试系列          ← 两者不匹配
 > 中文 **tags** 不受影响：那里 `GetPage` 失败只会拿不到 `LinkTitle` 而优雅降级，
 > 标签页和链接都正常。
 
+
+## 维护脚本（scripts/）
+
+| 脚本 | 用途 |
+|---|---|
+| `scripts/sanitize-check.sh` | **脱敏防线**：构建前扫描真实基础设施标识（内网 IP/凭据/域名），CI 中命中即阻断发布。新真实值按需追加 PATTERNS |
+| `scripts/prune-pagefind.mjs` | `npm run build` 自动调用：删除 Pagefind 官方 UI 变体死资源（~332KB），主题用自研 UI 用不到它们 |
+| `scripts/baseline-bump.sh` | 版本基线批量刷新：`scripts/baseline-bump.sh mysql 9.7 9.8 2026-12-15`，sed 全量替换 + 残留自检。只做机械替换，标题/头声明/镜像 tag 三处一起动 |
+| `scripts/_importlib.py` | 三个 import-*.py 的共享 helper（表格修复/围栏标注/语言推断）。**脱敏规则集中在 import-gpu-ops.py 的 SANITIZE，真实值一律从环境变量读**，别把真实凭据写进任何被 git 跟踪的文件 |
+| `scripts/import-{ansible,gpu-ops,hadoop}.py` | 一次性内容导入脚本（源目录 → content/posts/），各自的"源目录+frontmatter 规则+链接 PLAN"不同，helper 共享 |
+| `scripts/relocalize.py` | 主题升级后一键重新生成中文化覆盖模板（替换规则集中一处） |

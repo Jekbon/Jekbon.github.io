@@ -80,6 +80,7 @@ jobs:
       - name: Show output
         run: |
           echo "--- public/ ---"; ls public | head -20
+          echo "--- 产物体积 ---"; du -sh public public/pagefind
           echo "--- pagefind 索引 ---"; ls public/pagefind 2>/dev/null | head -5
 
       - name: Upload artifact

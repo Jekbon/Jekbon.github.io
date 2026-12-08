@@ -17,6 +17,14 @@ import re
 import shutil
 import sys
 
+from _importlib import (
+    guess_lang,
+    reattach_orphan_table_rows,
+    separate_quote_and_table,
+    fix_table_delimiters,
+    annotate_code_blocks,
+)
+
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else \
     pathlib.Path('/Users/wangbin/devops/k8s考试题/ansible')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -82,32 +90,6 @@ SHELL_FIRST = re.compile(
     r'pip|pipx|dnf|yum|apt|systemctl|ssh|scp|curl|git|python3?|pytest|tox|docker|podman|'
     r'echo|cat|grep|sed|awk|chmod|chown|sudo)\b)')
 
-
-def guess_lang(body: str) -> str:
-    if any(c in body for c in '┌┐└┘│'):
-        return 'text'
-    lines = [l for l in body.split('\n') if l.strip()]
-    if not lines:
-        return 'text'
-    first = lines[0].strip()
-    if first.startswith('**') or first.startswith('###'):
-        return 'text'
-    if first.startswith('#') :
-        return 'text' if CJK.search(first) else 'bash'
-    if first.startswith('{') or first.startswith('['):
-        return 'json'
-    if re.match(r'^\[[\w .-]+\]$', first):
-        return 'ini'
-    if SHELL_FIRST.match(first):
-        return 'bash'
-    if re.search(r'^\s*-?\s*[A-Za-z_][\w.-]*:\s', first) or 'hosts:' in body or '- name:' in body:
-        return 'yaml'
-    if re.match(r'^(def |import |from |class )', first):
-        return 'python'
-    kv = sum(1 for l in lines if re.match(r'^[A-Za-z_][\w.-]*\s*=', l))
-    if kv >= 2 and kv >= len(lines) // 3:
-        return 'ini'
-    return 'text'
 
 
 def annotate(text: str) -> str:
