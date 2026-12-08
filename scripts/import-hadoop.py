@@ -20,6 +20,14 @@ import re
 import shutil
 import sys
 
+from _importlib import (
+    guess_lang,
+    reattach_orphan_table_rows,
+    separate_quote_and_table,
+    fix_table_delimiters,
+    annotate_code_blocks,
+)
+
 SRC = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else \
     pathlib.Path('/Users/wangbin/devops/hadoop')
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -89,38 +97,6 @@ SHELL_FIRST = re.compile(
     r'grep|egrep|awk|sed|echo|printf|sort|uniq|xargs|tee|watch|journalctl|'
     r'docker|podman|kubectl|helm|spark-submit|flink|./scripts|bash|sh|python3?)\b)')
 
-
-def guess_lang(body: str) -> str:
-    """保守推断：只有高把握才标语言，其余一律 text（skill 第 2 节第 4 条）。"""
-    if any(c in body for c in '┌┐└┘│'):
-        return 'text'
-    lines = [l for l in body.split('\n') if l.strip()]
-    if not lines:
-        return 'text'
-    first = lines[0].strip()
-    # XML / Hadoop 配置
-    if first.startswith('<?xml') or '<configuration>' in body or '<property>' in body:
-        return 'xml'
-    if first.startswith('{') or first.startswith('['):
-        # JSON 还是 ini？ini 的 section 行是 [xxx] 且后面是 k=v
-        if first.startswith('[') and re.match(r'^\[[\w .:/-]+\]$', first):
-            return 'ini'
-        return 'json'
-    if first.startswith('**') or first.startswith('#') and CJK.search(first):
-        return 'text'
-    if SHELL_FIRST.match(first):
-        return 'bash'
-    # properties / cfg：k=v 占多数
-    kv = sum(1 for l in lines if re.match(r'^[A-Za-z_][\w.-]*\s*=', l))
-    if kv >= 2 and kv >= len(lines) // 2:
-        return 'properties' if '.' in lines[0].split('=')[0] else 'ini'
-    # YAML
-    if re.search(r'^\s*-?\s*[A-Za-z_][\w.-]*:\s', first) or '- name:' in body:
-        return 'yaml'
-    if re.match(r'^(def |import |from |class )', first):
-        return 'python'
-    # 表格型速查卡 / 调用链 / CSV：一律 text
-    return 'text'
 
 
 def annotate(text: str) -> str:
