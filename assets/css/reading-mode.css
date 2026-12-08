@@ -21,6 +21,7 @@ body.reading-mode .panel {
 
 /* 目录：沉浸模式下变左侧抽屉，默认滑出屏幕，可随时召唤/隐藏 */
 body.reading-mode .toc {
+  display: block; /* 主题 80em 以下 .toc{display:none}，不覆盖则抽屉永不出现 */
   position: fixed;
   left: 0;
   top: 0;
@@ -121,6 +122,7 @@ body.reading-mode .prose {
   }
   /* 移动端目录抽屉占 85vw 宽，封顶 20rem */
   body.reading-mode .toc {
+    display: block; /* 同上：移动断点主题规则 display:none */
     width: 85vw;
     max-width: 20rem;
   }
