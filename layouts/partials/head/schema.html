@@ -1,0 +1,41 @@
+{{/* 结构化数据（issue #11）：首页 WebSite / 文章 Article / 列表 BreadcrumbList */}}
+{{ if eq .Kind "home" }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "{{ .Site.Params.brand }}",
+  "url": "{{ .Site.BaseURL }}",
+  "inLanguage": "zh-CN",
+  "description": "{{ .Site.Params.description }}"
+}
+</script>
+{{ else if and (eq .Section "posts") .IsPage }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "{{ .Title }}",
+  "url": "{{ .Permalink }}",
+  {{ with .Description }}"description": "{{ . }}",{{ end }}
+  {{ if not .Date.IsZero }}"datePublished": "{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}",{{ end }}
+  {{ if not .Lastmod.IsZero }}"dateModified": "{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}",{{ end }}
+  "inLanguage": "zh-CN",
+  "mainEntityOfPage": "{{ .Permalink }}",
+  {{ with .Params.tags }}"keywords": "{{ delimit . ", " }}",{{ end }}
+  "author": { "@type": "Person", "name": "{{ .Site.Params.brand }}" },
+  "publisher": { "@type": "Organization", "name": "{{ .Site.Params.brand }}", "url": "{{ .Site.BaseURL }}" }
+}
+</script>
+{{ else if or (eq .Kind "taxonomy") (eq .Kind "term") .IsSection }}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "{{ .Site.BaseURL }}" },
+    { "@type": "ListItem", "position": 2, "name": "{{ .Title }}", "item": "{{ .Permalink }}" }
+  ]
+}
+</script>
+{{ end }}
