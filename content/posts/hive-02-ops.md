@@ -9,7 +9,7 @@ series: "Hive 4.x 运维"
 
 > 整理自 hive.apache.org 官网（下载页 + `/docs/latest/` 新版文档站），整理时间 2026-12-02。cwiki.apache.org 上的 Hive 运维文档已只读，现以新版文档站为准；文中未标注「官方未覆盖」的内容均来自官方页面原文。
 >
-> **本系列**：[01 版本、架构与部署](/posts/hive-01-deploy/) · [02 ACID、监控安全与升级](/posts/hive-02-ops/) · [03 选型、规模与生产参考](/posts/hive-03-scale/)
+> **本系列**：[01 版本、架构与部署](/posts/hive-01-deploy/) · [02 ACID、监控安全与升级](/posts/hive-02-ops/) · [03 选型、规模与生产参考](/posts/hive-03-scale/) · [04 故障排查实战](/posts/hive-04-troubleshooting/)
 
 ## 1. ACID 与 Compaction 运维（Hive 最容易踩的运维区）
 
