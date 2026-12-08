@@ -1,6 +1,6 @@
 ---
 title: "Hadoop 3.5.0（07）：存储进阶——EC、数据再平衡与存储策略"
-date: 2026-12-08T12:05:00+08:00
+date: 2026-12-08T12:40:00+08:00
 draft: false
 description: "纠删码原理与 3 副本决策矩阵、EC 实操与修复流量、balancer 生产策略、节点内 diskbalancer、storagepolicies 分层、mover 迁移、EC 与副本混部、决策 checklist。"
 tags: ["Hadoop", "HDFS", "Erasure Coding", "存储"]

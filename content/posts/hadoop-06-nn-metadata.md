@@ -1,6 +1,6 @@
 ---
 title: "Hadoop 3.5.0（06）：NameNode 内存、元数据与小文件治理"
-date: 2026-12-08T11:55:00+08:00
+date: 2026-12-08T12:35:00+08:00
 draft: false
 description: "NN 内存构成与 heap 估算、GC 选择与观测、小文件量化四板斧、写入侧合并要点、fsimage/editlog checkpoint 运维、oiv/oev 离线工具、检查点失败排查、元数据备份演练。"
 tags: ["Hadoop", "NameNode", "小文件", "容量规划"]
