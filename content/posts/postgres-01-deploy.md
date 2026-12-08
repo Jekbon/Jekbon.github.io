@@ -9,7 +9,7 @@ series: "PostgreSQL 19 运维"
 
 > PostgreSQL 19.0 于 2026-11-19 发布，14 已 EOL、15~19 在支持期内。本手册以 **PG 19 为基准**，覆盖裸机/Docker/K8s 三种部署形态。依据 postgresql.org 官方文档与 Release Notes、PostGIS 官方手册、CloudNativePG 官方文档（核实日期 2026-12-03；版本基准 PG 19.0 / PostGIS 3.7.0 / CNPG v1.30.2），所有版本变化处均标注起始版本。
 >
-> **本系列**：[01 部署与核心配置](/posts/postgres-01-deploy/) · [02 安全、备份与高可用](/posts/postgres-02-ops/) · [03 GIS、容器化与升级故障](/posts/postgres-03-scale/)
+> **本系列**：[01 部署与核心配置](/posts/postgres-01-deploy/) · [02 安全、备份与高可用](/posts/postgres-02-ops/) · [03 GIS、容器化与升级故障](/posts/postgres-03-scale/) · [04 故障排查实战](/posts/postgres-04-troubleshoot/)
 
 ## 1. 版本与支持策略
 
