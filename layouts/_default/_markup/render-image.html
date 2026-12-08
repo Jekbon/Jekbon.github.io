@@ -1,0 +1,104 @@
+{{- $src := .Destination -}}
+{{- $alt := .PlainText -}}
+{{- $title := .Title -}}
+{{- $isRemote := or (hasPrefix $src "http://") (hasPrefix $src "https://") (hasPrefix $src "//") (hasPrefix $src "data:") -}}
+{{- $img := "" -}}
+{{- if not $isRemote -}}
+    {{- /* 站点约定：markdown 用 /images/... 绝对路径，assets/ 下实际目录无前导斜杠 */ -}}
+    {{- $lookup := strings.TrimPrefix "/" $src -}}
+    {{- with .Page.Resources.GetMatch $lookup -}}
+        {{- $img = . -}}
+    {{- else -}}
+        {{- with resources.Get $lookup -}}
+            {{- $img = . -}}
+        {{- else -}}
+            {{- /* 再试带 images/ 前缀的完整路径与去前缀两种，兼容历史写法 */ -}}
+            {{- with resources.Get (printf "images/%s" $lookup) -}}
+                {{- $img = . -}}
+            {{- end -}}
+        {{- end -}}
+    {{- end -}}
+{{- end -}}
+
+{{- if and $img (in (slice "image/jpeg" "image/png" "image/webp" "image/gif") $img.MediaType.Type) -}}
+    {{- $maxW := 1200 -}}
+    {{- $w := $img.Width -}}
+    {{- if gt $w $maxW -}}
+        {{- $img = $img.Resize (printf "%dx" $maxW) -}}
+        {{- $w = $maxW -}}
+    {{- end -}}
+    {{- $h := $img.Height -}}
+
+    {{- $sizes := slice -}}
+    {{- range slice 480 768 1200 -}}
+        {{- if le . $w -}}
+            {{- $sizes = $sizes | append . -}}
+        {{- end -}}
+    {{- end -}}
+    {{- if not (in $sizes $w) -}}
+        {{- $sizes = $sizes | append $w -}}
+    {{- end -}}
+
+    {{- $jpegSet := slice -}}
+    {{- $webpSet := slice -}}
+    {{- range $size := $sizes -}}
+        {{- $r := $img.Resize (printf "%dx" $size) -}}
+        {{- $jpegSet = $jpegSet | append (printf "%s %dw" $r.RelPermalink $size) -}}
+        {{- with $r.Resize (printf "%dx webp" $size) -}}
+            {{- $webpSet = $webpSet | append (printf "%s %dw" .RelPermalink $size) -}}
+        {{- end -}}
+    {{- end -}}
+
+    <figure class="post-image">
+      <picture>
+        {{- if $webpSet }}<source type="image/webp" srcset="{{ delimit $webpSet ", " }}" sizes="(max-width: 720px) 100vw, 720px">{{ end }}
+        <img
+          src="{{ $img.RelPermalink }}"
+          srcset="{{ delimit $jpegSet ", " }}"
+          sizes="(max-width: 720px) 100vw, 720px"
+          width="{{ $w }}"
+          height="{{ $h }}"
+          alt="{{ $alt }}"
+          loading="lazy"
+          decoding="async"
+          {{ with $title }}title="{{ . }}"{{ end }}
+        >
+      </picture>
+      {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+    </figure>
+{{- else if and (not $isRemote) (strings.HasSuffix (lower $src) ".svg") -}}
+    {{- /* SVG：从文件内容读 viewBox/width/height 补尺寸属性，消除 CLS */ -}}
+    {{- $svgSrc := strings.TrimPrefix "/" $src -}}
+    {{- $w := "" }}{{- $h := "" -}}
+    {{- with resources.Get $svgSrc -}}
+      {{- with . | resources.ExecuteAsTemplate "viewbox-scan.svg" . -}}{{- end -}}
+      {{- $raw := .Content -}}
+      {{- with findRE `width="[0-9.]+"` $raw -}}
+        {{- $w = index (split (index . 0) `"`) 1 -}}
+      {{- end -}}
+      {{- with findRE `height="[0-9.]+"` $raw -}}
+        {{- $h = index (split (index . 0) `"`) 1 -}}
+      {{- end -}}
+      {{- if and $w $h }}
+      <figure class="post-image">
+        <img src="{{ $src | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async" width="{{ $w }}" height="{{ $h }}" {{ with $title }}title="{{ . }}"{{ end }}>
+        {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+      </figure>
+      {{- else }}
+      <figure class="post-image">
+        <img src="{{ $src | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async" {{ with $title }}title="{{ . }}"{{ end }}>
+        {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+      </figure>
+      {{- end -}}
+    {{- else -}}
+    <figure class="post-image">
+      <img src="{{ $src | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async" {{ with $title }}title="{{ . }}"{{ end }}>
+      {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+    </figure>
+    {{- end -}}
+{{- else -}}
+    <figure class="post-image">
+      <img src="{{ $src | safeURL }}" alt="{{ $alt }}" loading="lazy" decoding="async" {{ with $title }}title="{{ . }}"{{ end }}>
+      {{- with $title }}<figcaption>{{ . }}</figcaption>{{ end }}
+    </figure>
+{{- end -}}
