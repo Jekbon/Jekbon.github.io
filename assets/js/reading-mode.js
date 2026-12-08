@@ -16,7 +16,22 @@
   function openToc(handle) {
     var toc = document.querySelector('.toc');
     var backdrop = document.querySelector('.toc-backdrop');
-    if (toc) toc.classList.add('is-open');
+    if (toc) {
+      // 普通模式点过收起（tocCollapsed=1）时 .toc.is-collapsed .toc-body 是
+      // display:none，抽屉会滑出但内容为空——抽屉模式忽略收起态
+      toc.classList.remove('is-collapsed');
+      toc.classList.add('is-open');
+      // 无障碍：手柄 aria-expanded 同步 + 打开时焦点进入抽屉
+      var innerToggle = toc.querySelector('[data-toc-toggle]');
+      if (innerToggle) innerToggle.setAttribute('aria-expanded', 'true');
+      var firstLink = toc.querySelector('a');
+      if (firstLink) firstLink.focus({ preventScroll: true });
+      // 当前章节高亮项滚入视野（长目录打开后默认停在顶部，看不到自己在哪）
+      var active = toc.querySelector('li.active');
+      if (active && active.scrollIntoView) {
+        active.scrollIntoView({ block: 'center' });
+      }
+    }
     if (backdrop) backdrop.classList.add('is-show');
     if (handle) handle.classList.add('is-hidden');
   }
@@ -25,9 +40,19 @@
     var toc = document.querySelector('.toc');
     var backdrop = document.querySelector('.toc-backdrop');
     var handle = document.querySelector('.toc-handle');
-    if (toc) toc.classList.remove('is-open');
+    if (toc) {
+      toc.classList.remove('is-open');
+      var innerToggle = toc.querySelector('[data-toc-toggle]');
+      if (innerToggle) innerToggle.setAttribute('aria-expanded', 'false');
+    }
     if (backdrop) backdrop.classList.remove('is-show');
-    if (handle) handle.classList.remove('is-hidden');
+    if (handle) {
+      handle.classList.remove('is-hidden');
+      // 焦点还原到手柄
+      if (document.activeElement && toc && toc.contains(document.activeElement)) {
+        handle.focus({ preventScroll: true });
+      }
+    }
   }
 
   function toggleToc(handle) {
