@@ -1,6 +1,6 @@
 ---
 title: "Hadoop 3.5.0（09）：配额、权限与审计——多租户下的 HDFS 治理"
-date: 2026-12-08T11:20:00+08:00
+date: 2026-12-08T12:50:00+08:00
 draft: false
 description: "四种配额与超限 SOP、误设 0 事故复盘、EC 口径、POSIX 权限与 default ACL 批量治理、proxy user、Kerberos 数据面、audit log 通路与量估算、Ranger 选型判断、trash 生产策略。"
 tags: ["Hadoop", "HDFS", "权限", "审计", "配额"]
