@@ -7,8 +7,6 @@ tags: ["网络", "RDMA", "NCCL", "GPU"]
 series: "GPU 集群运维"
 ---
 
-> **本系列（GPU 集群运维）**：[00 版本基线](/posts/gpu-ops-00-version-baseline/) · [01 集群交付与验收](/posts/gpu-ops-01-cluster-delivery/) · [02 驱动、固件与 CUDA 软件栈](/posts/gpu-ops-02-driver-cuda-stack/) · [03 Kubernetes 平台层](/posts/gpu-ops-03-kubernetes-platform/) · [04 存储](/posts/gpu-ops-04-storage/) · [05 网络 IB/RoCE 与 NCCL](/posts/gpu-ops-05-network-nccl/) · [06 监控与可观测性](/posts/gpu-ops-06-observability/) · [07 日常运维与节点管理](/posts/gpu-ops-07-node-operations/) · [08 故障排查与案例库](/posts/gpu-ops-08-troubleshooting/) · [09 容量、成本与效率运营](/posts/gpu-ops-09-capacity-cost/) · [10 自动化与平台工程](/posts/gpu-ops-10-automation/) · [11 安全与合规](/posts/gpu-ops-11-security/) · [12 前沿方向与异构算力](/posts/gpu-ops-12-frontier/) · [13 2026 年底的 Kubernetes](/posts/gpu-ops-13-k8s-2026-year-end/)
-
 ## 本册环境基线
 
 > 以下版本摘取自 `00-版本基线.md`，仅列出本册涉及的组件。完整基线以 00 分册为准。
@@ -31,8 +29,6 @@ series: "GPU 集群运维"
 | NVIDIA Driver | R570 570.124.04（示例，Hopper/Blackwell）/ R550 550.127.08（示例，Ampere） | 生产分支 |
 
 ---
-
-
 
 ---
 
@@ -775,7 +771,6 @@ T3: 发送端收到 CNP → 降速
 T4: 降速不够快则队列继续涨 → 达到 PFC 阈值 → 发 PAUSE
 T5: 上游暂停发送 → 队列回退 → PAUSE 解除
 ```
-
 
 ### 6.2 交换机侧配置
 

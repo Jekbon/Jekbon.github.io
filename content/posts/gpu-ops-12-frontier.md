@@ -7,8 +7,6 @@ tags: ["GPU", "前沿", "异构算力"]
 series: "GPU 集群运维"
 ---
 
-> **本系列（GPU 集群运维）**：[00 版本基线](/posts/gpu-ops-00-version-baseline/) · [01 集群交付与验收](/posts/gpu-ops-01-cluster-delivery/) · [02 驱动、固件与 CUDA 软件栈](/posts/gpu-ops-02-driver-cuda-stack/) · [03 Kubernetes 平台层](/posts/gpu-ops-03-kubernetes-platform/) · [04 存储](/posts/gpu-ops-04-storage/) · [05 网络 IB/RoCE 与 NCCL](/posts/gpu-ops-05-network-nccl/) · [06 监控与可观测性](/posts/gpu-ops-06-observability/) · [07 日常运维与节点管理](/posts/gpu-ops-07-node-operations/) · [08 故障排查与案例库](/posts/gpu-ops-08-troubleshooting/) · [09 容量、成本与效率运营](/posts/gpu-ops-09-capacity-cost/) · [10 自动化与平台工程](/posts/gpu-ops-10-automation/) · [11 安全与合规](/posts/gpu-ops-11-security/) · [12 前沿方向与异构算力](/posts/gpu-ops-12-frontier/) · [13 2026 年底的 Kubernetes](/posts/gpu-ops-13-k8s-2026-year-end/)
-
 ## 本册环境基线
 
 | 组件 | 基线版本 | 说明 |
@@ -26,8 +24,6 @@ series: "GPU 集群运维"
 | OS 基线 | Ubuntu 22.04 LTS / Rocky Linux 9.x | 内核 5.15/5.14 GA |
 
 ---
-
-
 
 GPU 集群运维正在经历从"管卡"到"管超节点"、从"同构"到"异构"、从"手动"到"智能化"的范式跃迁。本分册覆盖超节点架构、液冷、网络演进、国产算力、DRA 调度、大规模容错、推理运维及算力运营等前沿方向。
 

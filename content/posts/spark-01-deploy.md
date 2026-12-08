@@ -189,7 +189,6 @@ flowchart LR
 - 优先级：代码里 `SparkConf` 显式设置 > `spark-submit` 命令行参数 > 配置文件。
 - `--verbose` 可打印详细的配置来源调试信息。
 
-
 ---
 
 ## 5. Standalone 集群部署

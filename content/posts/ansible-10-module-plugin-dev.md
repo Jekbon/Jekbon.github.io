@@ -7,9 +7,6 @@ tags: ["Ansible", "开发", "插件"]
 series: "Ansible 知识体系"
 ---
 
-> **本系列（Ansible 知识体系）**：[00 版本基线与知识地图](/posts/ansible-00-version-baseline/) · [01 架构、安装与配置](/posts/ansible-01-arch-install-config/) · [02 清单 Inventory](/posts/ansible-02-inventory/) · [03 Ad-Hoc 与高频模块速查](/posts/ansible-03-adhoc-modules/) · [04 Playbook 语法与关键字](/posts/ansible-04-playbook/) · [05 变量、Facts 与模板引擎](/posts/ansible-05-vars-facts-templating/) · [06 流程控制与错误处理](/posts/ansible-06-control-flow/) · [07 Roles、Collections 与 Vault](/posts/ansible-07-roles-collections-vault/) · [08 连接、提权、Windows 与性能调试](/posts/ansible-08-connection-become-debug/) · [09 版本演进、考点与易错点](/posts/ansible-09-versions-pitfalls/) · [10 自定义模块与插件开发](/posts/ansible-10-module-plugin-dev/) · [11 自测题库](/posts/ansible-11-exam-question-bank/)
-
-
 ---
 
 ## 1. 先别急着写模块（决策树）
@@ -272,7 +269,6 @@ import tempfile
 from ansible.module_utils.basic import AnsibleModule, atomic_move
 from ansible.module_utils.common.text.converters import to_bytes, to_native
 
-
 def build_config(params):
     """生成期望的配置文件内容（纯函数，便于单元测试）。"""
     lines = ['server {']
@@ -297,7 +293,6 @@ def build_config(params):
         lines.append('    ssl_certificate_key %s;' % params['ssl_key'])
     lines.append('}')
     return '\n'.join(lines) + '\n'
-
 
 def run_module():
     module_args = dict(
@@ -435,10 +430,8 @@ def run_module():
 
     module.exit_json(**result)
 
-
 def main():
     run_module()
-
 
 if __name__ == '__main__':
     main()
@@ -799,7 +792,6 @@ __metaclass__ = type
 
 from ansible.errors import AnsibleFilterError
 
-
 def k8s_label(value):
     """把任意字符串转成合法的 K8s label 值。"""
     import re
@@ -807,7 +799,6 @@ def k8s_label(value):
         raise AnsibleFilterError('k8s_label 需要字符串，收到 %s' % type(value))
     out = re.sub(r'[^a-zA-Z0-9._-]', '-', value).strip('-._')
     return out[:63] or 'x'
-
 
 def human_duration(seconds):
     """秒 → '1h23m45s'。"""
@@ -822,7 +813,6 @@ def human_duration(seconds):
     if m: parts.append('%dm' % m)
     parts.append('%ds' % sec)
     return ''.join(parts)
-
 
 class FilterModule(object):
     '''自定义 filter'''
@@ -850,11 +840,9 @@ filter_plugins = ./filter_plugins:~/.ansible/plugins/filter
 from __future__ import absolute_import, division, print_function
 __metaclass__ = type
 
-
 def is_semver(value):
     import re
     return bool(re.match(r'^\d+\.\d+\.\d+([-+].*)?$', str(value)))
-
 
 class TestModule(object):
     def tests(self):
@@ -924,7 +912,6 @@ try:
     import requests
 except ImportError:
     raise AnsibleError('cmdb lookup 需要 requests 库')
-
 
 class LookupModule(LookupBase):
 
@@ -1004,7 +991,6 @@ try:
     import requests
 except ImportError:
     raise AnsibleParserError('cmdb inventory 需要 requests')
-
 
 class InventoryModule(BaseInventoryPlugin, Constructable, Cacheable):
 
@@ -1108,7 +1094,6 @@ try:
 except ImportError:
     requests = None
 
-
 class CallbackModule(CallbackBase):
     CALLBACK_VERSION = 2.0
     CALLBACK_TYPE = 'notification'          # 'notification' 需显式启用；'stdout' 只能有一个
@@ -1185,7 +1170,6 @@ __metaclass__ = type
 from ansible.plugins.action import ActionBase
 from ansible.errors import AnsibleAction, AnsibleActionFail
 
-
 class ActionModule(ActionBase):
 
     TRANSFERS_FILES = True          # 需要传文件时设 True
@@ -1259,7 +1243,6 @@ requirements: []
 
 from ansible.plugins.vars import BaseVarsPlugin     # ⭐ 2.20 起强制
 
-
 class VarsModule(BaseVarsPlugin):
 
     requires_enabled = True       # True 则需在 vars_plugins_enabled 里显式启用
@@ -1329,7 +1312,6 @@ __metaclass__ = type
 
 from ansible.module_utils.urls import fetch_url, ConnectionError, SSLValidationError
 from ansible.module_utils.six.moves.urllib.parse import urlencode
-
 
 class CmdbClient(object):
     def __init__(self, module, base_url, token):
@@ -1634,35 +1616,28 @@ from ansible.module_utils import basic
 from ansible.module_utils.common.text.converters import to_bytes
 from ansible_collections.mycompany.tools.plugins.modules import nginx_vhost
 
-
 def set_module_args(args):
     args = json.dumps({'ANSIBLE_MODULE_ARGS': args})
     basic._ANSIBLE_ARGS = to_bytes(args)
 
-
 class AnsibleExitJson(Exception):
     pass
 
-
 class AnsibleFailJson(Exception):
     pass
-
 
 def exit_json(*args, **kwargs):
     kwargs['changed'] = kwargs.get('changed', False)
     raise AnsibleExitJson(kwargs)
 
-
 def fail_json(*args, **kwargs):
     kwargs['failed'] = True
     raise AnsibleFailJson(kwargs)
-
 
 @pytest.fixture(autouse=True)
 def patch_module(monkeypatch):
     monkeypatch.setattr(basic.AnsibleModule, 'exit_json', exit_json)
     monkeypatch.setattr(basic.AnsibleModule, 'fail_json', fail_json)
-
 
 def test_build_config_static():
     cfg = nginx_vhost.build_config({
@@ -1674,19 +1649,16 @@ def test_build_config_static():
     assert 'root /var/www;' in cfg
     assert 'proxy_pass' not in cfg
 
-
 def test_mutually_exclusive():
     set_module_args({'name': 'x', 'root': '/a', 'proxy_pass': 'http://b'})
     with pytest.raises(AnsibleFailJson) as e:
         nginx_vhost.main()
     assert 'parameters are mutually exclusive' in str(e.value)
 
-
 def test_required_together_ssl():
     set_module_args({'name': 'x', 'root': '/a', 'ssl_cert': '/c.pem'})
     with pytest.raises(AnsibleFailJson):
         nginx_vhost.main()
-
 
 def test_check_mode_no_change(tmp_path, monkeypatch):
     monkeypatch.setattr(nginx_vhost.os.path, 'exists', lambda p: False)
