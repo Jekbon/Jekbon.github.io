@@ -285,4 +285,4 @@ trash 文件物理存在于 `/user/<user>/.Trash` 树下 → **计入 /user 树�
 
 `dfs.permissions.enabled` / `fs.permissions.umask-mode` / `dfs.permissions.superusergroup` / `dfs.namenode.acls.enabled` 默认值；name quota 0 的合法性；space quota 是否计 checksum 开销；EC 的 storage type quota 计数口径；`-du` 双列语义；`fs.trash.interval` / `fs.trash.checkpoint.interval` / `fs.protected.directories` 默认值；`-expunge -immediate` 语义；`hdfs --trash` 命令族是否存在；`hdfs.audit.logger` 出厂 appender key 与滚动参数默认值；Ranger 对 3.5.0 支持矩阵。
 
-> 系列下一篇：10 distcp 跨集群数据迁移实战。
+> 系列下一篇：[10 distcp 跨集群数据迁移实战](/posts/hadoop-10-distcp-migration/)（已发）。

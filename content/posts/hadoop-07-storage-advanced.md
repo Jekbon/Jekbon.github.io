@@ -191,4 +191,4 @@ hdfs dfs -setrep 3 /dw/hot/...        # 副本区照常 setrep
 | mover | HDFS Commands Guide → `mover` |
 | 策略参数 | hdfs-default.xml：`dfs.storage.policy.*` / `dfs.namenode.ec.*` / `dfs.disk.balancer.*` |
 
-> 系列下一批候选：监控落地篇（JMX 指标清单+告警阈值+日志轮转）、配额/权限/trash/审计篇、distcp 跨集群迁移篇、RBF 联邦篇（集群规模化后再写）。
+> 系列下一批候选：监控落地篇、配额/权限/trash/审计篇（均已发）；distcp 跨集群迁移篇已发 → [10 DistCp 迁移实战](/posts/hadoop-10-distcp-migration/)；RBF 联邦篇（集群规模化后再写）。
