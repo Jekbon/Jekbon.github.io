@@ -64,6 +64,10 @@ jobs:
             exit 1
           fi
 
+      # 围栏状态机检查：```text 误作闭合器会静默吞掉后续正文（曾吞 305 行）
+      - name: Fence lint
+        run: python3 scripts/fence-lint.py content/
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
