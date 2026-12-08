@@ -51,6 +51,19 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # 脱敏防线：真实基础设施标识（内网 IP/凭据/公司域名）进入 content/ 或
+      # scripts/ 即阻断发布。清单见 scripts/sanitize-check.sh。
+      - name: Sanitize check
+        run: ./scripts/sanitize-check.sh
+
+      # draft:true 的文章会被 Hugo 静默跳过（不报错），上线后"文章消失"。
+      - name: Fail on draft content
+        run: |
+          if grep -rlE '^\s*draft:\s*true' content/; then
+            echo "::error::draft content pushed to main"
+            exit 1
+          fi
+
       - name: Setup Pages
         id: pages
         uses: actions/configure-pages@v5
