@@ -3,7 +3,7 @@ title: "MySQL 9.7（02）：高可用、备份与监控"
 date: 2026-12-04T09:00:00+08:00
 draft: false
 description: "高可用架构对比（MGR/主从/Cluster）、主备/主从/主主模式与复制中断处理、读写分离三方案与一致性处理、分库分表中间件选型、备份恢复与 PITR 完整流程（xtrabackup/binlog 闪回/制度化）、监控告警（exporter/阈值/告警规则）、升级 SOP、资源容量估算、九类使用场景资源对照。"
-tags: ["MySQL", "高可用", "备份恢复", "监控"]
+tags: ["MySQL", "高可用", "备份", "监控"]
 series: "MySQL 9.7 运维"
 ---
 

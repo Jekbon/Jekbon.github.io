@@ -386,7 +386,7 @@ EXPLAIN FORMAT=TREE SELECT ...;           -- 8.0.18+ 树状看算子与索引使
 | 反模式 | 改法 |
 |--------|------|
 | `SELECT *` | 按需列 + 覆盖索引 |
-| 深分页 `LIMIT 1000000,20` | 游标分页 `WHERE id > 上页末id LIMIT 20`；或 `WHERE id IN (SELECT id ... LIMIT)` 延迟关联 |
+| 深分页 `LIMIT 1000000,20` | 游标分页 `WHERE id > 上页末id LIMIT 20`；或延迟关联 `SELECT t.* FROM t JOIN (SELECT id FROM t ORDER BY id LIMIT 100000, 20) AS page ON t.id = page.id`（注意 `IN` 子查询内不允许 `LIMIT`，必须用派生表 JOIN） |
 | `NOT IN` / `<>` / 前导 `%` | 改 `LEFT JOIN...IS NULL`、范围、全文索引（中文配 ngram） |
 | `OR` 跨列 | `UNION ALL` 各走索引 |
 | 相关子查询 | 多数场景改 JOIN（8.0+ 优化器已大幅改进，复杂仍建议改写验证） |
