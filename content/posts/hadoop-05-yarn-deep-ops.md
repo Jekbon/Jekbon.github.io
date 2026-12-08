@@ -1,6 +1,6 @@
 ---
 title: "Hadoop 3.5.0（05）：YARN 深度运维——队列、Container 与节点治理"
-date: 2026-12-08T11:50:00+08:00
+date: 2026-12-08T14:05:00+08:00
 draft: false
 description: "Capacity Scheduler 队列设计与热生效、提交资源语义与失败模式、Container 超限 diagnostics 解读、AM 重试、NM 生命周期与优雅下线、Preemption、Node Label、YARN 排障命令速查。"
 tags: ["Hadoop", "YARN", "调度", "故障排查"]
