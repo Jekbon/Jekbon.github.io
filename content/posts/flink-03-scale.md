@@ -9,7 +9,7 @@ series: "Flink 2.3 运维"
 
 > 整理自 Apache Flink 官方文档（nightlies.apache.org/flink/flink-docs-release-2.3/，对应版本 **2.3.0**），整理日期 2026-12-02。
 >
-> **本系列**：[01 架构、内存与三大部署方式](/posts/flink-01-deploy/) · [02 状态管理、监控安全与升级](/posts/flink-02-ops/) · [03 2.3 变更、场景与规模化](/posts/flink-03-scale/)
+> **本系列**：[01 架构、内存与三大部署方式](/posts/flink-01-deploy/) · [02 状态管理、监控安全与升级](/posts/flink-02-ops/) · [03 2.3 变更、场景与规模化](/posts/flink-03-scale/) · [04 故障排查实战](/posts/flink-04-troubleshooting/)
 
 ## 1. 2.3 版本关键变更
 
