@@ -9,7 +9,7 @@ series: "Spark 4.3.0 运维"
 
 > 整理自 Apache Spark 官方文档（spark.apache.org/docs/latest，对应版本 **4.3.0**），整理日期 2026-12-02。
 >
-> **本系列**：[01 版本、架构与三大集群部署](/posts/spark-01-deploy/) · [02 资源调度、监控安全与排障](/posts/spark-02-ops/) · [03 场景选型与规模化](/posts/spark-03-scale/)
+> **本系列**：[01 版本、架构与三大集群部署](/posts/spark-01-deploy/) · [02 资源调度、监控安全与排障](/posts/spark-02-ops/) · [03 场景选型与规模化](/posts/spark-03-scale/) · [04 故障排查实战](/posts/spark-04-troubleshooting/)
 
 ## 1. 资源配置与内存模型
 
