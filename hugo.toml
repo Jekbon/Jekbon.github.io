@@ -64,7 +64,7 @@ disableXML = true
     weight = 100
   [[related.indices]]
     name = "series"
-    weight = 80
+    weight = 120
   [[related.indices]]
     name = "date"
     weight = 10

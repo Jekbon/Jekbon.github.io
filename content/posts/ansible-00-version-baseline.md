@@ -7,8 +7,6 @@ tags: ["Ansible", "版本管理"]
 series: "Ansible 知识体系"
 ---
 
-> **本系列（Ansible 知识体系）**：[00 版本基线与知识地图](/posts/ansible-00-version-baseline/) · [01 架构、安装与配置](/posts/ansible-01-arch-install-config/) · [02 清单 Inventory](/posts/ansible-02-inventory/) · [03 Ad-Hoc 与高频模块速查](/posts/ansible-03-adhoc-modules/) · [04 Playbook 语法与关键字](/posts/ansible-04-playbook/) · [05 变量、Facts 与模板引擎](/posts/ansible-05-vars-facts-templating/) · [06 流程控制与错误处理](/posts/ansible-06-control-flow/) · [07 Roles、Collections 与 Vault](/posts/ansible-07-roles-collections-vault/) · [08 连接、提权、Windows 与性能调试](/posts/ansible-08-connection-become-debug/) · [09 版本演进、考点与易错点](/posts/ansible-09-versions-pitfalls/) · [10 自定义模块与插件开发](/posts/ansible-10-module-plugin-dev/) · [11 自测题库](/posts/ansible-11-exam-question-bank/)
-
 > **版本基线快照：2026-11-27**（此后新版本请对照官方 release notes，差异处文中会标「版本敏感」）
 > **文档定位**：系统性复习 + 工作中随时 Ctrl+F 的备忘录
 > **核心原则**：**抛开版本谈命令都是耍流氓**。Ansible 在 2.19 做了模板引擎级别的重写，2020 年之前的教程/笔记有一半结论已失效，本套文档所有易受版本影响的结论都标注了版本。

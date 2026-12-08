@@ -2,7 +2,7 @@
 title: "Hugo 写作速查"
 date: 2026-11-16T10:00:00+08:00
 draft: false
-tags: ["Hugo", "Markdown"]
+tags: ["Hugo", "Markdown", "CI"]
 description: "自己常忘的 front matter 字段和命令，记在这里备查。"
 ---
 

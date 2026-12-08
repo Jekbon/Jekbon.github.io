@@ -374,8 +374,6 @@ select * from information_schema.scheduled_executions; -- 历史：state/start_t
 
 ---
 
-
-
 ## 附：最小可用 hive-site.xml 骨架（生产 MySQL 后端 + Kerberos HS2 + Tez + ACID）
 
 ```xml

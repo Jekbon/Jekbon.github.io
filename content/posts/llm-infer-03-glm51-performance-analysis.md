@@ -130,7 +130,6 @@ Attention 开销实际 20~40ms/step。这是 LLM 推理的固有瓶颈，TP=8 �
 靠 `--net=host` + `--runtime=nvidia` 拿到裸机性能；裸机直接用系统 CUDA 与 NCCL。
 逐项差异见下表。
 
-
 | 维度 | Docker（`--net=host --runtime=nvidia`） | 裸机（pip） |
 |---|---|---|
 | GPU 计算性能 | 无损耗，GPU 直通零虚拟化开销 | 原生 |
