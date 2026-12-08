@@ -9,7 +9,7 @@ series: "DolphinScheduler 3.4.3 运维"
 
 > 整理自 GitHub apache/dolphinscheduler（3.4.3 tag 官方文档），整理时间 2026-12-02。
 >
-> **本系列**：[01 版本、架构与集群部署](/posts/dolphinscheduler-01-deploy/) · [02 Docker/K8s、配置与运维](/posts/dolphinscheduler-02-ops/) · [03 升级、场景与规模化](/posts/dolphinscheduler-03-scale/)
+> **本系列**：[01 版本、架构与集群部署](/posts/dolphinscheduler-01-deploy/) · [02 Docker/K8s、配置与运维](/posts/dolphinscheduler-02-ops/) · [03 升级、场景与规模化](/posts/dolphinscheduler-03-scale/) · [04 故障排查实战](/posts/dolphinscheduler-04-troubleshooting/)
 
 ## 1. 版本升级
 
