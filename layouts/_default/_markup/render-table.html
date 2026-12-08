@@ -12,7 +12,7 @@
       {{- range . }}
       <tr>
         {{- range . }}
-        <th{{ with .Alignment }} class="align-{{ . }}"{{ end }}>{{ .Text }}</th>
+        <th scope="col"{{ with .Alignment }} class="align-{{ . }}"{{ end }}>{{ .Text }}</th>
         {{- end }}
       </tr>
       {{- end }}
