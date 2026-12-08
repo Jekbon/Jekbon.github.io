@@ -293,4 +293,4 @@ done
 | 日志配置 | `etc/hadoop/log4j.properties` 模板 + `hadoop daemonlog` |
 | 日志聚合 | yarn-default.xml：`yarn.log-aggregation.*` |
 
-> 本系列后续：09 配额/权限/trash/审计篇（已发）、10 distcp 跨集群迁移篇、RBF 联邦篇——07 篇 §8 埋的选题清单，正在逐篇兑现。
+> 本系列后续：09 配额/权限/trash/审计篇、10 distcp 跨集群迁移实战均已发 → [10 DistCp 迁移实战](/posts/hadoop-10-distcp-migration/)；RBF 联邦篇候补——07 篇 §8 埋的选题清单，正在逐篇兑现。
