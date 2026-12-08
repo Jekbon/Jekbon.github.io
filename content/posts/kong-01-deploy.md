@@ -9,7 +9,7 @@ series: "Kong Gateway 运维"
 
 > 整理自 Kong Gateway 官方文档，整理时间 2026-12-02。
 >
-> **本系列**：[01 版本、部署模式与安装配置](/posts/kong-01-deploy/) · [02 容量、数据库与 Hybrid 运维](/posts/kong-02-ops/) · [03 监控、安全与规模化](/posts/kong-03-scale/)
+> **本系列**：[01 版本、部署模式与安装配置](/posts/kong-01-deploy/) · [02 容量、数据库与 Hybrid 运维](/posts/kong-02-ops/) · [03 监控、安全与规模化](/posts/kong-03-scale/) · [04 故障排查实战](/posts/kong-04-troubleshoot/)
 
 ## 1. 版本线与选型
 
