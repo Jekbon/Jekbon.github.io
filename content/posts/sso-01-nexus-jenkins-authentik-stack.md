@@ -7,6 +7,10 @@ tags: ["Jenkins", "Nexus", "Authentik", "Docker", "LDAP"]
 series: "统一认证与 DevOps 工具链"
 ---
 
+> 整理自实战交付记录，整理日期 2026-11-16，版本基线：Authentik 2025.6.4、
+> Nexus 3.x（Docker 镜像 sonatype/nexus3）、Jenkins LTS（jenkins/jenkins:lts）、
+> PostgreSQL 16（共享实例）。核实日期 2026-12-08。
+>
 > 硬件前提：一台 Ubuntu 22.04、4 核、7.7 GB 内存、787 GB 数据盘的服务器。
 > 小团队（<50 人）不需要三台机器，一台就够——前提是资源限额算清楚。
 

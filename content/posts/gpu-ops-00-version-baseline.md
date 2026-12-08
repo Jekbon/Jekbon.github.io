@@ -100,7 +100,7 @@ series: "GPU 集群运维"
 | NGC PyTorch 容器 | `nvcr.io/nvidia/pytorch:24.12-py3`（示例） | 内含 CUDA 12.6 + PyTorch 2.5 + NCCL 2.23 |
 | DeepSpeed | 0.16.x | |
 | Megatron-LM | 按 commit 钉（core_r0.9.0 等分支） | 无正式 release |
-| vLLM | 0.7.x | 推理 |
+| vLLM | 0.22.x（截至 2026-12 核实，与 llm-infer-01 实操基线一致） | 推理 |
 | torchrun | 随 PyTorch | elastic 参数 2.x 后稳定 |
 
 ---
@@ -109,11 +109,11 @@ series: "GPU 集群运维"
 
 | 组件 | 基线版本 | 版本敏感点 |
 |---|---|---|
-| Kubernetes | **1.31.x**（支持范围 1.29~1.32） | API 废弃：1.32 移除 flowcontrol v1beta2 等 |
+| Kubernetes | **1.34.x**（支持范围 1.32~1.35；截至 2026-12 核实，主线已至 1.37） | API 废弃：cgroup v1 于 1.31 弃用、1.35 移除；flowcontrol 逐版本演进 |
 | kubelet/kubeadm | 与 K8s 同版本 | 版本偏差 ≤1 minor |
 | containerd | 1.7.x LTS（或 2.0.x） | 2.0 配置结构与 1.7 有差异；升级会覆盖 runtime 配置（经典坑） |
 | runc | 1.1.x / 1.2.x | |
-| etcd | 3.5.15+ | K8s 1.31 配套；必须 NVMe 独立盘 |
+| etcd | 3.5.15+ | K8s 1.34 配套；必须 NVMe 独立盘 |
 | Helm | 3.16.x | |
 | CNI（Calico） | v3.28.x | 或 Cilium 1.16.x |
 | multus-cni | v4.0.2 | |

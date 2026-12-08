@@ -1,6 +1,6 @@
 ---
 title: "Hadoop 3.5.0（01）：部署、HA 与运维"
-date: 2026-12-02T9:00:00+08:00
+date: 2026-12-02T09:00:00+08:00
 draft: false
 description: "版本与环境要求、节点角色与集群规划、配置文件体系、安装部署流程、HDFS QJM 高可用、YARN HA、滚动升级与回滚、DataNode 下线维护、运维命令速查、监控与安全要点、部署检查清单。"
 tags: ["Hadoop", "HDFS", "YARN"]

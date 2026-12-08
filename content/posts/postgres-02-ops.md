@@ -305,7 +305,7 @@ synchronous_commit = remote_apply    # 最高：备库回放完才返回（可�
 
 - `sync_state` 在 pg_stat_replication 里显示 sync/quorum/async。
 - **同步复制风险**：备库全挂时主库写入阻塞——用 `ANY 1 (a,b)` 双备法定数；或 `synchronous_commit=remote_write` 折中。
-- 19 新增 **`WAIT` 命令**（备库/主库侧）：`WAIT FOR LSN '0/5000000' TIMEOUT '5s';` 让会话等到指定 LSN 达到（`MODE` 可选 standby_replay/standby_write/standby_flush/primary_flush，TIMEOUT 单位为毫秒或带单位字符串，超时报错可用 `NO_THROW`）→ 备库读己之写（读写分离应用的关键原语，替代轮询 pg_last_wal_replay_lsn）。
+- **`WAIT` 命令**（18 新增）：`WAIT FOR LSN '0/5000000' TIMEOUT 5000;` 让会话等到指定 LSN 达到（`MODE` 可选 standby_replay/standby_write/standby_flush/primary_flush，TIMEOUT 为毫秒整数，超时报错可用 `NO_THROW`）→ 备库读己之写（读写分离应用的关键原语，替代轮询 pg_last_wal_replay_lsn）。
 
 ### 3.3 复制槽管理（WAL 无限增长的第一元凶）
 

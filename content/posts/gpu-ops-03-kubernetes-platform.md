@@ -294,7 +294,7 @@ A100-80GB 物理 GPU
 
 ```bash
 # === 查看可用 MIG Profile ===
-nvidia-smi mig -lpm
+nvidia-smi mig -lgip
 # 输出示例：
 # Profile 0: 1g.10gb  (1 SM, 10GB)
 # Profile 1: 1g.10gb+me (1 SM, 10GB + media engine)
@@ -318,8 +318,8 @@ nvidia-smi mig -i 0 -cgi 5
 # 在 GPU 0 上创建一个 2g.20gb 的 GI
 nvidia-smi mig -i 0 -cgi 3
 
-# 在 GPU 0 上创建两个 1g.10gb 的 GI
-nvidia-smi mig -i 0 -cgi 1,1
+# 在 GPU 0 上创建两个 1g.10gb 的 GI（Profile 0 = 纯 1g.10gb；Profile 1 是 +me 版最多 1 实例）
+nvidia-smi mig -i 0 -cgi 0,0
 
 # === 创建 Compute Instance (CI) ===
 # 在 GPU 0 的 GI 0 上创建默认 CI（覆盖全部 SM）
@@ -341,7 +341,7 @@ nvidia-smi mig -i 0 -cgi ''
 # === 完整示例：将 A100-80GB 配置为 1x4g + 1x2g + 2x1g ===
 nvidia-smi mig -i 0 -cgi 5          # 1x 4g.40gb
 nvidia-smi mig -i 0 -cgi 3          # 1x 2g.20gb
-nvidia-smi mig -i 0 -cgi 1,1        # 2x 1g.10gb
+nvidia-smi mig -i 0 -cgi 0,0        # 2x 1g.10gb
 nvidia-smi mig -i 0 -cci            # 为所有 GI 创建 CI
 ```
 
@@ -548,7 +548,7 @@ kubectl annotate node gpu-node-01 \
 # 100% 算力将呈现 200% 可分配
 
 # 验证 HAMi 设备注册
-kubectl get node gpu-node-01 -o jsonpath='{.status.allocatable}' | jq '."hami.io/gpu"'
+kubectl get node gpu-node-01 -o jsonpath='{.status.allocatable}' | jq '."hami.io/vgpu"'
 ```
 
 **HAMi Pod 资源请求示例：**
@@ -565,9 +565,9 @@ spec:
     image: nvidia/cuda:12.4.0-devel-ubuntu22.04   # CUDA 12.4 兼容 R550+ 驱动；NGC 镜像亦可
     resources:
       limits:
-        hami.io/gpu: 1          # 请求 1 个 vGPU
-        hami.io/gpumem: 8192    # 请求 8GB 显存
-        hami.io/gpucores: 30    # 请求 30% 算力
+        hami.io/vgpu: 1         # 请求 1 个 vGPU（HAMi 复用 nvidia.com/gpu 命名注册设备）
+        hami.io/vgpumem: 8192   # 请求 8GB 显存（MB）
+        hami.io/vgpucores: 30   # 请求 30% 算力
 ```
 
 ---
@@ -579,7 +579,7 @@ spec:
 #### 5.1.1 Helm 安装
 
 ```bash
-helm repo add volcano-sh https://volcano-sh.github.io/charts
+helm repo add volcano-sh https://volcano-sh.github.io/helm-charts
 helm repo update
 
 # 安装 Volcano（基线版本 v1.10.x，示例 v1.10.0；以官方 release 为准）
@@ -1039,7 +1039,11 @@ cpuManagerReconcilePeriod: 10s
 
 # MemoryManager - 保证内存 NUMA 亲和
 memoryManagerPolicy: Static                # None | Static
-reservedSystemMemory: 4Gi
+# Static 策略必须配置 reservedMemory（按 NUMA 节点声明），并配 reservedSystemMemory
+reservedMemory:
+  - numaNode: 0
+    limits:
+      memory: 4Gi                          # 系统+kubelet 预留总量按 NUMA 拆分声明
 reservedSystemCPUs: "0-3"                  # 为系统保留 CPU 0-3
 
 # 其他关键配置
