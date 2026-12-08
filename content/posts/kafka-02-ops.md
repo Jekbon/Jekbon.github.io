@@ -9,7 +9,7 @@ series: "Kafka 4.4 运维"
 
 > 整理自 Apache Kafka 官方 4.4 文档，整理时间 2026-12-02。非官方内容已标注：附录 A.4 的 systemd 单元为实践示例；§14.2 瓶颈矩阵中的「定位路径」与 §14.3 扩容决策顺序是按官方机制推导的运维实践（官方文档未给出每 broker 分区数等硬性上限）。
 >
-> **本系列**：[01 版本、架构与 KRaft 部署](/posts/kafka-01-deploy/) · [02 安全、监控与日常运维](/posts/kafka-02-ops/) · [03 升级、场景与规模化](/posts/kafka-03-scale/)
+> **本系列**：[01 版本、架构与 KRaft 部署](/posts/kafka-01-deploy/) · [02 安全、监控与日常运维](/posts/kafka-02-ops/) · [03 升级、场景与规模化](/posts/kafka-03-scale/) · [04 故障排查实战](/posts/kafka-04-troubleshooting/)
 
 ## 1. 安全
 
