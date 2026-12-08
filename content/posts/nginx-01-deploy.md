@@ -9,7 +9,7 @@ series: "Nginx 运维"
 
 > 整理自 nginx.org 官方文档与 CHANGES（默认值与关键语义均已逐条核实），整理时间 2026-12。当前版本：Stable 1.30.8 ｜ Mainline 1.31.10。
 >
-> **本系列**：[01 版本、架构与模块地图](/posts/nginx-01-deploy/) · [02 调优、容量推导与场景实战](/posts/nginx-02-ops/) · [03 系统调优、高可用与排障](/posts/nginx-03-scale/)
+> **本系列**：[01 版本、架构与模块地图](/posts/nginx-01-deploy/) · [02 调优、容量推导与场景实战](/posts/nginx-02-ops/) · [03 系统调优、高可用与排障](/posts/nginx-03-scale/) · [04 故障排查与流量治理实战](/posts/nginx-04-troubleshoot/)
 
 ## 1. 版本选型与变更风险
 
